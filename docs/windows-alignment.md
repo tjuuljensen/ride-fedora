@@ -170,31 +170,50 @@ Review this decision when either catalog changes an unset or baseline meaning,
 when an operation gains a new removal action, when Fedora changes how an unset
 run retains a selected value, or at the final v3 alignment review.
 
-### ALIGN-03/05 contract recheck, 2026-11-06
+### ALIGN-03 and ALIGN-05 contract recheck, 2026-11-06
 
-Synced against Windows `233633af9213f11750fb1ead835f3c5d2e5390bc` and its
-updated [Fedora comparison](https://github.com/tjuuljensen/ride-windows/blob/233633af9213f11750fb1ead835f3c5d2e5390bc/docs/fedora-alignment.md),
-plus the Fedora working tree based on `eed301680a9f8d2bf22e107d533b77016ffafa84`.
+Synced against Windows migration-branch `HEAD`
+`233633af9213f11750fb1ead835f3c5d2e5390bc` and its updated [Fedora
+comparison](https://github.com/tjuuljensen/ride-windows/blob/233633af9213f11750fb1ead835f3c5d2e5390bc/docs/fedora-alignment.md),
+the Windows removal feature-branch commit
+[`bcfa38a`](https://github.com/tjuuljensen/ride-windows/commit/bcfa38ad0460987c14387f1dc7a819274c820a85),
+and the Fedora working tree based on `df006ab9237459c588cda675650eae1a89aba26d`.
 The Windows recheck still adopts contract 1.1.0 at the pinned SHA-256 above;
 the intervening Windows commits changed alignment/migration documentation,
 capability records, and Windows acceptance material, not the shared contract.
 
-The recheck reports a confirmed Fedora RB-07 failure: for a profile whose
-input lists dependent `package.beta` before prerequisite `package.alpha`,
-`remove --profile` removes alpha, then fails to remove beta. The current
-`ride_remove_profile` implementation reverses profile order both when
-preflighting and when applying removals, so the work still needs dependency
-planning that is safe for either input order and preflight that prevents partial
-removal. Track this as `profiles.remove-dependency-order`; cover both profile
-orders under ALIGN-03/05 before promoting profile removal. The current shared
-RB07-01 and Fedora mapped case cover only the opposite order.
+The November 5 recheck reported a confirmed Fedora RB-07 failure: a profile
+listing dependent `package.beta` before prerequisite `package.alpha` could
+remove alpha and then fail to remove beta. Fedora now orders eligible profile
+packages with a bounded, stable dependency pass. It chooses a package only when
+no remaining selected package depends on it, and refuses a dependency cycle
+before creating a run. Preview, full-plan preflight, and execution share the
+same computed order. The selection guard remains limited to reversible
+packages; settings and one-way packages remain in place.
 
-Overall ALIGN-03 remains open. Fedora's five owned-file unset declarations and
-saved-run recovery are complete, while Fedora still owns the profile-removal
-ordering fix. Windows still owns its bare-remove transition, refusal of
-irrelevant options, accurate removal help, and per-operation override-removal
-review. The next paired review should retain both the setting recovery cases
-and the dependency-order cases; native platform acceptance remains separate.
+Fedora mocked CLI coverage now exercises both `[alpha, beta]` and `[beta,
+alpha]` profile orders. Both previews show beta before alpha with no run or
+uninstall; execution records beta then alpha, removes both, and preserves the
+unselected third package and ordinary setting. An unknown later profile ID is
+rejected before any uninstall or run creation. The Fedora full mocked CLI
+module passed 40 tests under a 512 MiB per-process address-space limit and a
+180-second timeout. Windows reported 88 passing Pester cases in each of
+PowerShell 5.1 and 7 at commit
+[`bcfa38a`](https://github.com/tjuuljensen/ride-windows/commit/bcfa38ad0460987c14387f1dc7a819274c820a85),
+including both orders, preview, invalid IDs, and state preservation. The paired
+evidence is tracked in [issue #8](https://github.com/tjuuljensen/ride-windows/issues/8).
+
+Fedora's dependency-order defect is fixed under RB-07. The paired capability
+remains a temporary gap until Windows' tested feature commit is integrated into
+the migration branch. Overall ALIGN-03 and ALIGN-05 remain open. Windows reports
+88 passing Pester cases in both
+PowerShell 5.1 and 7 on the feature branch. That commit is not yet an ancestor
+of migration-branch HEAD `233633a`; Windows should merge or port it to the
+migration branch and reconcile the remaining ALIGN-03 help and unset items
+there. Fedora's five owned-file unset declarations and saved-run recovery
+remain complete. Native target acceptance remains separate. Review dependency
+ordering when either client changes package dependency or profile-removal
+planning and again before final v3 promotion.
 
 Fedora's 2026-11-03 ALIGN-04 work removes VM acceptance as a download gate;
 downloads still require a declared target, eligible handler/source, and the

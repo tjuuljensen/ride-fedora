@@ -610,8 +610,14 @@ owns the rules; [Windows alignment](windows-alignment.md) owns local differences
   [Windows alignment](windows-alignment.md#align-03-setting-lifecycle-decision-2026-11-05).
   Fedora has reviewed and accepted all five remaining owned-file `absent`
   settings with disposable Fedora 44 Workstation or Server evidence. The Linux
-  setting portion is complete; the Windows counterpart and paired CLI review
-  remain open.
+  setting portion is complete. Fedora also fixed the dependent-first profile
+  removal failure reported in [issue #8](https://github.com/tjuuljensen/ride-windows/issues/8);
+  both profile orders, preview, invalid later IDs, journal order, and preserved
+  unrelated state pass in the mocked CLI suite. Windows' bare-remove transition
+  and irrelevant-option refusal have a passing feature-branch report but are not
+  yet integrated into the reviewed migration branch. Windows should merge or
+  port commit `bcfa38a`, then reconcile remaining help and unset work and refresh
+  its alignment record.
 - [ ] **ALIGN-04:** Separate download eligibility from VM execution acceptance;
   unify target/identity preflight for all restore previews, including the iBus
   branch. Coordinate Windows flag-free candidate preview and installed-package
@@ -626,8 +632,12 @@ owns the rules; [Windows alignment](windows-alignment.md) owns local differences
   and a seeded mismatch fails without using a live workstation for mutation.
   Fedora now pins the 12-case revision 1.1.0 and maps the privilege and
   dependency-order additions to CLI unittests. Fedora restore-preview identity
-  is also tested in a UID 0 user/mount namespace; run Windows Pester before
-  closing ALIGN-05.
+  is also tested in a UID 0 user/mount namespace. Windows reports 88 Pester
+  cases passing in both PowerShell 5.1 and 7 on a feature branch; integrate that
+  commit and rerun the suite on the migration branch before closing ALIGN-05.
+  The 2026-11-06 removal batch passes both profile orders, cycle and invalid-ID
+  refusal, preview ordering, and unrelated-state checks; the full mocked CLI
+  module passes 40 tests; see the [paired record](windows-alignment.md#align-03-and-align-05-contract-recheck-2026-11-06).
 - [x] **ALIGN-06:** Structure the local capability/difference register with stable
   IDs, owners, reasons, RB rules, reviewed revisions/evidence, linked tasks and
   review/removal triggers. Done when every current comparison row is aligned,

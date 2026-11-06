@@ -4,7 +4,8 @@
 #
 # Behavior:
 #   List operations by default; align interactive tables; plan without changes;
-#   journal explicit changes.
+#   journal explicit changes. Remove profile-selected reversible packages in
+#   dependency-safe order; preserve settings and one-way package prerequisites.
 #
 # Compatibility:
 #   Bash on Linux. Supported package targets are Fedora 44 x86_64 editions;
@@ -31,6 +32,7 @@
 #
 # Changelog:
 #   3.0.0: Begin catalog-driven Linux client development.
+#   3.0.0: Order reversible profile package removals by selected dependencies.
 set -euo pipefail
 
 RIDE_VERSION=3.0.0
@@ -636,9 +638,72 @@ ride_restore() {
   if [[ "${RIDE_RUN_PENDING:-0}" == 1 ]]; then ride_journal_finish pending; else ride_journal_finish complete; fi
 }
 
+ride_profile_removal_steps() {
+  local profile=$1 candidate_rows id source value dependencies candidate dependent dependency_csv
+  local selected has_dependent iterations=0 maximum_steps
+  local -a remaining=() ordered=() next_remaining=() dependency_ids=()
+  local -A source_by_id=() value_by_id=() dependencies_by_id=()
+
+  candidate_rows=$(jq -r --slurpfile catalog "$RIDE_CATALOG" '
+    ($catalog[0].operations | map({key:.id, value:(.dependencies // [])}) | from_entries) as $dependencies |
+    .operations[] as $selected |
+    ($catalog[0].operations[] | select(.id == $selected.id)) as $entry |
+    select($entry.kind == "package" and $entry.recovery == "remove-new-install" and
+           (($entry.states // []) | index("absent") != null)) |
+    [$selected.id, ($selected.source // "-"), ($selected.value // "~"),
+     (($dependencies[$selected.id] // []) | join(","))] | @tsv
+  ' "$profile") || ride_die "cannot read profile package dependencies: $profile"
+
+  while IFS=$'\t' read -r id source value dependencies; do
+    [[ -n "$id" ]] || continue
+    remaining+=("$id")
+    source_by_id["$id"]=$source
+    value_by_id["$id"]=$value
+    dependencies_by_id["$id"]=$dependencies
+  done <<< "$candidate_rows"
+
+  maximum_steps=${#remaining[@]}
+  while ((${#remaining[@]} > 0)); do
+    ((iterations < maximum_steps)) || ride_die "profile removal dependency ordering exceeded its bound: $profile"
+    iterations=$((iterations + 1))
+    selected=
+    for candidate in "${remaining[@]}"; do
+      has_dependent=0
+      for dependent in "${remaining[@]}"; do
+        [[ "$dependent" != "$candidate" ]] || continue
+        dependency_csv=${dependencies_by_id[$dependent]}
+        IFS=',' read -r -a dependency_ids <<< "$dependency_csv"
+        for dependency in "${dependency_ids[@]}"; do
+          if [[ "$dependency" == "$candidate" ]]; then
+            has_dependent=1
+            break
+          fi
+        done
+        ((has_dependent == 0)) || break
+      done
+      if ((has_dependent == 0)); then
+        selected=$candidate
+        break
+      fi
+    done
+    [[ -n "$selected" ]] || ride_die "selected profile packages contain a dependency cycle: $profile"
+    ordered+=("$selected")
+    next_remaining=()
+    for candidate in "${remaining[@]}"; do
+      [[ "$candidate" == "$selected" ]] || next_remaining+=("$candidate")
+    done
+    remaining=("${next_remaining[@]}")
+  done
+
+  for id in "${ordered[@]}"; do
+    printf '%s\t%s\t%s\n' "$id" "${source_by_id[$id]}" "${value_by_id[$id]}"
+  done
+}
+
 ride_remove_profile() {
-  local profile=$1 id source value entry removable_count=0
+  local profile=$1 id source value entry removable_count=0 removal_steps
   ride_validate_profile "$profile"
+  removal_steps=$(ride_profile_removal_steps "$profile") || return 1
   if [[ "$RIDE_DRY_RUN" == 1 ]]; then
     {
       while IFS=$'\t' read -r id source value; do
@@ -648,7 +713,7 @@ ride_remove_profile() {
         if jq -e '.kind == "package" and .recovery == "remove-new-install" and (.states | index("absent") != null)' <<< "$entry" >/dev/null; then
           ride_plan_entry "$id" absent "$source" "$value"
         fi
-      done < <(jq -r '.operations | reverse[] | [.id, (.source // "-"), (.value // "~")] | @tsv' "$profile")
+      done <<< "$removal_steps"
     } | ride_table $'ID\tSOURCE\tCURRENT\tDESIRED\tSTATUS\tDISTRIBUTION\tDEPLOYMENT\tSCOPE'
     while IFS= read -r id; do
       [[ -n "$id" ]] || continue
@@ -671,7 +736,7 @@ ride_remove_profile() {
     jq -e '.kind == "package" and .recovery == "remove-new-install" and (.states | index("absent") != null)' <<< "$entry" >/dev/null || continue
     ride_preflight_change "$entry" absent
     removable_count=$((removable_count + 1))
-  done < <(jq -r '.operations | reverse[] | [.id, (.source // "-"), (.value // "~")] | @tsv' "$profile")
+  done <<< "$removal_steps"
   if (( removable_count == 0 )); then
     while IFS= read -r id; do
       entry=$(ride_entry_or_die "$id")
@@ -685,6 +750,17 @@ ride_remove_profile() {
   fi
   ride_journal_create remove-profile
   RIDE_RUN_PENDING=0
+  while IFS= read -r id; do
+    [[ -n "$id" ]] || continue
+    entry=$(ride_entry_or_die "$id")
+    if ! jq -e '.kind == "package" and .recovery == "remove-new-install" and (.states | index("absent") != null)' <<< "$entry" >/dev/null; then
+      if [[ "$(jq -r '.kind' <<< "$entry")" == package ]]; then
+        printf 'kept one-way prerequisite %s\n' "$id"
+      else
+        printf 'kept non-package profile operation %s\n' "$id"
+      fi
+    fi
+  done < <(jq -r '.operations[].id' "$profile")
   while IFS=$'\t' read -r id source value; do
     [[ -z "$id" ]] && continue
     [[ "$source" != - ]] || source=
@@ -699,7 +775,7 @@ ride_remove_profile() {
       continue
     fi
     ride_apply_one "$entry" absent || return 1
-  done < <(jq -r '.operations | reverse[] | [.id, (.source // "-"), (.value // "~")] | @tsv' "$profile")
+  done <<< "$removal_steps"
   if [[ "${RIDE_RUN_PENDING:-0}" == 1 ]]; then ride_journal_finish pending; else ride_journal_finish complete; fi
 }
 

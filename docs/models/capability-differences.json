@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "contractVersion": "1.1.0",
-  "reviewedOn": "2026-11-05",
+  "reviewedOn": "2026-11-06",
   "reviewedSources": {
     "rideWindows": {
-      "commit": "aae0059a872ac072efcdc5392e5ae8c9e3426784",
-      "branch": "codex/ride-v3-migration",
+      "commit": "bcfa38ad0460987c14387f1dc7a819274c820a85",
+      "branch": "codex/align-03-windows-remove",
       "workingTreeClean": true,
       "paths": [
         "ride.ps1",
@@ -17,25 +17,29 @@
         "TODO.md",
         "docs/fedora-alignment.md",
         "tests/CliShouldProcess.Tests.ps1",
+        "tests/PackageDependencyPlanning.Tests.ps1",
+        "tests/ProfileRemoval.Tests.ps1",
         "tests/SettingPresentation.Tests.ps1",
         "README.md"
       ],
       "sha256": {
-        "ride.ps1": "79217041BACB39633CEFA93621C057056A4557452C24E4587BCADD26BFC61271",
-        "modules/RIDE.Engine.psm1": "40454D32AB7B2236F4B4D87E758DD6961FE8D144E2EBCB14308140722240D8A8",
+        "ride.ps1": "2244839D64F35AA1167DB24746EB982F401626AAF1FDB081875C07E26C9662F2",
+        "modules/RIDE.Engine.psm1": "7F49EB6E2FE7173AA501EA7EA8AE593D0D80F4580BE4B9930608877C91512CD0",
         "modules/RIDE.UserHandoff.psm1": "95E334B34461CDFDE75DB5EA2C32BF23E64BDBFADE64A0C6400CB9D339596AE6",
         "docs/models/behavior-scenarios.json": "9353770486CFC7768F8D2DD4BF0DB646FFF894E591974F07409035DF7F2D3632",
         "tests/fixtures/behavior-scenario-windows-adapter.json": "362629860E819BFF7AB1F81CEF82AFBD4D2C41CC334C15B5AD74A87C05D27C23",
         "tests/BehaviorContract.Tests.ps1": "AD83329784A8CA35F3892CB4F83D1B47B0064585FFDCDFF42C385225479BA177",
-        "TODO.md": "67ABB87BC58083473D26194E0CF056FB37513EB99E83E294D0FAC943B9E8C241",
-        "docs/fedora-alignment.md": "E92B51E8E0455C40921E73C2448B814571F56ECA052379A604C33646B0D43AF8",
-        "tests/CliShouldProcess.Tests.ps1": "8CE6B1DE3EEAA37C041A3512E3134A72514C27B84A39F820A5E54D6BA4B5AF42",
+        "TODO.md": "DC1E2B5739A0FD923DAD554AB83F1BF5D4AAA29D8B68B9600A68959DEF1C7406",
+        "docs/fedora-alignment.md": "49257FAEF65A9117402E43D7DAA18D2868A424EF9C37B9C8C08B6C386C4CD8C4",
+        "tests/CliShouldProcess.Tests.ps1": "4028E782E050C27F7685CF9B3F00B229C58F97A2AC9CAA6A51D928D151C0A6E7",
+        "tests/PackageDependencyPlanning.Tests.ps1": "3AB4C4E43F3850F1952585FF1E1839AE499ABFBA6938EDC752C77D67C394DAC6",
+        "tests/ProfileRemoval.Tests.ps1": "EF1FFE66CF1B98CCC1B892936AAA620F367A6F51DD62CF315D380B3A1301FBE4",
         "tests/SettingPresentation.Tests.ps1": "97BC0AF11C33C5042796C52E0AE67A62E0CD3043FE3468644616BC9ABB3F8AA1",
-        "README.md": "AB9CD352BF7F2C6DBAF04CA986460B7E3018A09CDBE0C2F390FEB8727AA21AAD"
+        "README.md": "359412925CCDDC50C4607CD9D07EA32664DBDC327E337E22D5B107C8A4348259"
       }
     },
     "rideFedora": {
-      "commit": "eed301680a9f8d2bf22e107d533b77016ffafa84",
+      "commit": "df006ab9237459c588cda675650eae1a89aba26d",
       "branch": "codex/ride-v3-migration",
       "workingTreeClean": false,
       "paths": [
@@ -52,17 +56,17 @@
         "README.md"
       ],
       "sha256": {
-        "ride.sh": "E84A25D75AFE7027C67EEC12FAB86FEE26198AAC32E8C55561466AAF2A6AFB6F",
+        "ride.sh": "E5253A32E4BD482F144BD5EC2F90A077D8C4FE0D2D9952236571914E853E94D5",
         "lib/v3/common.sh": "3205EA10B2E28F6D93CB3835C2EA4F8B071567F9EEC025B7A08C23F023944265",
         "lib/v3/catalog.sh": "AF9AD42484FCD5160AB2C53C2793F1F82ECFDBABB8C70B727B5A2251EA7B8354",
         "completion/ride.bash": "8270E8213130114CB9DE2687092884E56E0DDA69AC68BC8621314D062C328AD9",
         "docs/models/behavior-scenarios.json": "9353770486CFC7768F8D2DD4BF0DB646FFF894E591974F07409035DF7F2D3632",
         "tests/fixtures/behavior-scenario-fedora-adapter.json": "B02FB9CE3FF6B65BA0D52324C77119D37B83622EEBF2CD6776CAD31C36280260",
-        "tests/test_v3_cli.py": "32F564FEBE51BF053230525ACB2909FC68130770F42F74ED7A3A68131123E0DB",
+        "tests/test_v3_cli.py": "810DDB72E13788BFB2B4F09D63003FCEB00E5719A4950210FC19B8001DE696AB",
         "tests/test_v3_identity_preflight.py": "8C1EABD350EE7D206D0BFDB5C943AAA2652B3745FB8324F196BDEA3F22AD568F",
         "tests/test_behavior_scenarios.py": "F8C0F4788ECBD3E6CAE4A21750CBB9BEE87AA85282DDFC2825F3A33DA4D2586B",
-        "docs/windows-alignment.md": "FB69DAA69C67588DFA1D1833A2FF2C3B457A966B9084DA198436C3B3C6A9775C",
-        "README.md": "21B366AF364BB09F27E5D429A4FA826E5F79AAEF3C1CB0A82210FB0F2E1CF84B"
+        "docs/windows-alignment.md": "A64531F8582107703F06C0DB2330A06BD88751D3E0257C5074A27CCBBB129C4D",
+        "README.md": "E4AB7CC5C2275F210310AF149E42FEAE87F6BDCD452079ABD665150ABE07B2E0"
       }
     }
   },
@@ -199,7 +203,7 @@
         "RIDE-Windows maintainers",
         "RIDE-Fedora maintainers"
       ],
-      "reason": "Fedora limits profile removal to reversible packages with a declared absent state and keeps ordinary settings in place. Windows still needs full-plan eligibility and recovery preflight for its removable operation classes.",
+      "reason": "Fedora limits profile removal to reversible packages with a declared absent state, orders selected packages safely, and keeps ordinary settings in place. Windows still needs full-plan eligibility and recovery preflight for its removable operation classes.",
       "ruleIds": [
         "RB-02",
         "RB-07",
@@ -208,13 +212,39 @@
       "evidence": [
         {
           "windows": "TODO.md ALIGN-03; modules/RIDE.Engine.psm1 profile removal planning",
-          "fedora": "ride.sh profile removal planning; tests/test_v3_cli.py::test_profile_removal_keeps_one_way_prerequisite"
+          "fedora": "ride.sh profile removal planning; tests/test_v3_cli.py::test_profile_removal_keeps_one_way_prerequisite; issue #8 invalid-plan case"
         }
       ],
       "linkedWork": [
         "ALIGN-03"
       ],
-      "reviewRemovalTrigger": "Remove when both clients filter to declared removable classes, preserve reverse dependency order, and refuse the whole plan before mutation on an ineligible member."
+      "reviewRemovalTrigger": "Remove when both clients filter to declared removable classes and refuse the whole plan before mutation on an ineligible member; dependency order is tracked separately by profiles.remove-dependency-order."
+    },
+    {
+      "id": "profiles.remove-dependency-order",
+      "capability": "Dependent-first ordering for selected profile package removal",
+      "disposition": "temporary-gap",
+      "decisionStatus": "open",
+      "owner": [
+        "RIDE-Windows maintainers",
+        "RIDE-Fedora maintainers"
+      ],
+      "reason": "Fedora now removes selected dependents before their selected prerequisites for either input order, with bounded planning and cycle refusal. Windows reports passing tests for both orders on feature branch codex/align-03-windows-remove, but that commit is not yet integrated into the reviewed migration branch.",
+      "ruleIds": [
+        "RB-07"
+      ],
+      "evidence": [
+        {
+          "windows": "issue #8 test report at ride-windows commit bcfa38ad0460987c14387f1dc7a819274c820a85",
+          "fedora": "ride.sh::ride_profile_removal_steps; tests/test_v3_cli.py::test_profile_removal_orders_selected_dependent_before_prerequisite"
+        }
+      ],
+      "linkedWork": [
+        "ALIGN-03",
+        "ALIGN-05",
+        "https://github.com/tjuuljensen/ride-windows/issues/8"
+      ],
+      "reviewRemovalTrigger": "Close after Windows commit bcfa38a is integrated into the migration branch and both native adapters retain both input-order cases, preview ordering, and no-partial-removal guarantees; reopen when either dependency declarations or profile-removal planning changes."
     },
     {
       "id": "candidate.preview",

@@ -62,9 +62,15 @@ case " $* " in
   *' install '*)
     [ "$last" != "beta" ] || [ "${RIDE_TEST_FAIL_BETA:-0}" != 1 ] || exit 13
     touch "$RIDE_TEST_PACKAGES/$last" ;;
-  *' remove '*) rm -f "$RIDE_TEST_PACKAGES/$last" ;;
+  *' remove '*)
+    if [ "$last" = alpha ] && [ -f "$RIDE_TEST_PACKAGES/beta" ] &&
+       [ "${RIDE_TEST_BLOCK_ALPHA_WITH_BETA:-0}" = 1 ]; then exit 14; fi
+    rm -f "$RIDE_TEST_PACKAGES/$last" ;;
   *) exit 3 ;;
 esac
+""",
+            "gsettings": """#!/bin/sh
+printf '%s\\n' "$*" >> "$RIDE_TEST_GSETTINGS_LOG"
 """,
         }.items():
             path = binary / name
@@ -89,6 +95,7 @@ esac
             "RIDE_CATALOG_PATH": str(catalog), "RIDE_TEST_PACKAGES": str(packages),
             "RIDE_TEST_DNF_LOG": str(self.root / "dnf.log"),
             "RIDE_TEST_RPMKEYS_LOG": str(self.root / "rpmkeys.log"),
+            "RIDE_TEST_GSETTINGS_LOG": str(self.root / "gsettings.log"),
             "RIDE_STATE_DIR": str(self.root / "runs"),
             "RIDE_CACHE_DIR": str(self.root / "cache"),
         })
@@ -963,27 +970,90 @@ printf 'en_US.utf8\\nda_DK.utf8\\n'
         catalog = json.loads(catalog_path.read_text())
         beta = next(entry for entry in catalog["operations"] if entry["id"] == "package.beta")
         beta["dependencies"] = ["package.alpha"]
+        catalog["operations"].append(operation("gamma"))
+        setting = next(entry for entry in json.loads((ROOT / "catalog" / "operations.json").read_text())["operations"]
+                       if entry["id"] == "setting.gnome-region")
+        catalog["operations"].append(setting)
         catalog_path.write_text(json.dumps(catalog))
+        self.env["RIDE_TEST_BLOCK_ALPHA_WITH_BETA"] = "1"
+        for order in (("package.alpha", "package.beta"), ("package.beta", "package.alpha")):
+            with self.subTest(order=order):
+                (self.root / "runs").mkdir(exist_ok=True)
+                for path in (self.root / "runs").glob("*.json"):
+                    path.unlink()
+                for package in ("alpha", "beta", "gamma"):
+                    (self.root / "packages" / package).unlink(missing_ok=True)
+                (self.root / "packages" / "alpha").touch()
+                (self.root / "packages" / "beta").touch()
+                (self.root / "packages" / "gamma").touch()
+                (self.root / "dnf.log").unlink(missing_ok=True)
+                (self.root / "gsettings.log").unlink(missing_ok=True)
+                self.profile.write_text(json.dumps({
+                    "schemaVersion": 1,
+                    "id": "dependency-removal-order",
+                    "description": "Remove a dependent before its prerequisite",
+                    "operations": [
+                        *[{"id": identifier, "state": "installed"} for identifier in order],
+                        {"id": "setting.gnome-region", "state": "configured", "value": "da_DK.UTF-8"},
+                    ],
+                }))
+
+                preview = self.run_ride("remove", "--profile", str(self.profile), "--allow-candidate", "--dry-run")
+                self.assertLess(preview.stdout.index("package.beta"), preview.stdout.index("package.alpha"))
+                self.assertEqual(self.journals(), [])
+                self.assertFalse((self.root / "dnf.log").exists())
+
+                removed = self.run_ride("remove", "--profile", str(self.profile), "--allow-candidate")
+                removed_run = next(row for row in self.journals() if row["runId"] in removed.stdout)
+                self.assertEqual([step["id"] for step in removed_run["steps"]],
+                                 ["package.beta", "package.alpha"])
+                self.assertEqual([step["result"] for step in removed_run["steps"]], ["changed", "changed"])
+                self.assertFalse((self.root / "packages" / "alpha").exists())
+                self.assertFalse((self.root / "packages" / "beta").exists())
+                self.assertTrue((self.root / "packages" / "gamma").exists())
+                self.assertFalse((self.root / "gsettings.log").exists())
+                calls = (self.root / "dnf.log").read_text().splitlines()
+                remove_calls = [line for line in calls if " remove " in f" {line} "]
+                self.assertEqual([line.split()[-1] for line in remove_calls], ["beta", "alpha"])
+
+    def test_profile_removal_rejects_unknown_later_id_before_any_uninstall(self):
+        for package in ("alpha", "beta"):
+            (self.root / "packages" / package).touch()
         self.profile.write_text(json.dumps({
-            "schemaVersion": 1,
-            "id": "dependency-removal-order",
-            "description": "Remove a dependent before its prerequisite",
+            "schemaVersion": 1, "id": "invalid-removal", "description": "Unknown later operation",
+            "operations": [
+                {"id": "package.alpha", "state": "installed"},
+                {"id": "package.not-in-catalog", "state": "installed"},
+            ],
+        }))
+        failed = self.run_ride("remove", "--profile", str(self.profile), "--allow-candidate", success=False)
+        self.assertIn("unknown catalog ID", failed.stderr)
+        self.assertFalse((self.root / "dnf.log").exists())
+        self.assertFalse((self.root / "runs").exists())
+        self.assertTrue((self.root / "packages" / "alpha").exists())
+        self.assertTrue((self.root / "packages" / "beta").exists())
+
+    def test_profile_removal_rejects_dependency_cycle_before_any_uninstall(self):
+        catalog_path = Path(self.env["RIDE_CATALOG_PATH"])
+        catalog = json.loads(catalog_path.read_text())
+        for entry in catalog["operations"]:
+            entry["dependencies"] = ["package.beta" if entry["id"] == "package.alpha" else "package.alpha"]
+        catalog_path.write_text(json.dumps(catalog))
+        for package in ("alpha", "beta"):
+            (self.root / "packages" / package).touch()
+        self.profile.write_text(json.dumps({
+            "schemaVersion": 1, "id": "cyclic-removal", "description": "Dependency cycle",
             "operations": [
                 {"id": "package.alpha", "state": "installed"},
                 {"id": "package.beta", "state": "installed"},
             ],
         }))
-
-        applied = self.run_ride("apply", "--profile", str(self.profile), "--allow-candidate")
-        applied_run = next(row for row in self.journals() if row["runId"] in applied.stdout)
-        self.assertEqual([step["id"] for step in applied_run["steps"]],
-                         ["package.alpha", "package.beta"])
-
-        removed = self.run_ride("remove", "--profile", str(self.profile), "--allow-candidate")
-        removed_run = next(row for row in self.journals() if row["runId"] in removed.stdout)
-        self.assertEqual([step["id"] for step in removed_run["steps"]],
-                         ["package.beta", "package.alpha"])
-        self.assertFalse(any((self.root / "packages").iterdir()))
+        failed = self.run_ride("remove", "--profile", str(self.profile), "--allow-candidate", success=False)
+        self.assertIn("selected profile packages contain a dependency cycle", failed.stderr)
+        self.assertFalse((self.root / "dnf.log").exists())
+        self.assertFalse((self.root / "runs").exists())
+        self.assertTrue((self.root / "packages" / "alpha").exists())
+        self.assertTrue((self.root / "packages" / "beta").exists())
 
     def test_remove_and_command_options_refuse_ambiguity_before_mutation(self):
         missing_selector = self.run_ride("remove", success=False)
