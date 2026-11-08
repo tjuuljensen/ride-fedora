@@ -1,14 +1,42 @@
 #!/usr/bin/env python3
-"""Discover and archive full Linux installers published by storytold on GitHub.
+"""
+Purpose:
+    Discover and archive full Linux installers published by the ArtCraft GitHub project.
 
-Uses Python's standard library on Windows or Linux. Public release HTML avoids
-requiring credentials or consuming GitHub's shared unauthenticated API quota.
-No downloaded executable is run. Each archive records URLs, versions, sizes,
-upstream SHA256 digests and local hashes. Dependencies are handled on Fedora by
-lib/artcraft/download-dependencies.sh, not guessed from Windows.
+Behavior:
+    Fetches public release pages and selected assets, records publisher hashes and local hashes, and never runs downloaded executables.
+
+Compatibility:
+    Python 3.11+ on Windows or Linux; network access for discovery and downloads.
+
+Usage:
+    python3 tools/download-artcraft.py {discover|download|all} [options] [--version]
+
+Inputs / environment:
+    Public GitHub release pages, selection options, and destination paths.
+
+Outputs / side effects:
+    Writes selected installer files and catalog metadata under the requested destination.
+
+Prerequisites:
+    Python standard library and HTTPS access.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Public ArtCraft GitHub releases; Fedora dependencies use lib/artcraft/download-dependencies.sh.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -291,6 +319,7 @@ ArtCraft applications were not executed while preparing this archive.
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("action", choices=["discover", "download", "all"])
     parser.add_argument("--catalog", type=Path, default=Path("artcraft-catalog.json"))
     parser.add_argument("--destination", type=Path, default=Path("artcraft-linux"))

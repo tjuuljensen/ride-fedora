@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Provide shared checks and helpers for the RIDE v3 client.
+#
+# Behavior:
+#   Validates the supported Fedora target, required commands, and common runtime paths.
+#
+# Compatibility:
+#   Bash on Fedora; loaded by the RIDE v3 client.
+#
+# Usage:
+#   Sourced by ride.sh and its trusted modules; not a standalone command.
+#
+# Inputs / environment:
+#   RIDE environment variables, host identity, and catalog-selected paths.
+#
+# Outputs / side effects:
+#   Defines functions and runtime variables; performs no changes by itself.
+#
+# Prerequisites:
+#   Bash and the individual commands checked by callers.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 shared runtime.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_error() { printf 'RIDE: %s\n' "$*" >&2; }
 ride_die() { ride_error "$*"; exit 2; }

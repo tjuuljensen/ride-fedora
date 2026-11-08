@@ -1,8 +1,42 @@
 #!/bin/bash
-# Download a Fedora dependency closure and portable Flatpak runtime bundles.
-# All package data is staged on a Linux filesystem. No ArtCraft app is installed
-# or executed. Requirements: Fedora, root for DNF, python3, flatpak, ostree.
+#
+# Purpose:
+#   Download a Fedora dependency closure and portable Flatpak runtime bundles.
+#
+# Behavior:
+#   Stages RPM, AppImage support, Flatpak runtime, and selected related extension data without installing or executing ArtCraft applications.
+#
+# Compatibility:
+#   Bash 4+ on Fedora; root required for DNF.
+#
+# Usage:
+#   lib/artcraft/download-dependencies.sh ARCHIVE FEDORA_RELEASE ARCH; --version
+#
+# Inputs / environment:
+#   Archive directory, target Fedora release, and x86_64 or aarch64 architecture; ARTCRAFT_KEEP_STAGE controls retention of the temporary staging directory.
+#
+# Outputs / side effects:
+#   Writes staged artifacts and dependency reports beneath the archive directory; removes its exact temporary staging directory on exit unless retention is requested.
+#
+# Prerequisites:
+#   Root, Python 3, DNF, Flatpak, OSTree, rpmkeys, and network access.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   Repository ArtCraft offline dependency staging workflow.
+#
+# Version:
+#   0.1.0 (SCRIPT_VERSION)
+#
+# Changelog:
+#   0.1.0: Add structured script metadata and a version query.
+
 set -euo pipefail
+
+SCRIPT_VERSION=0.1.0
+if [[ ${1:-} == --version ]]; then printf "%s %s\n" "${0##*/}" "$SCRIPT_VERSION"; exit 0; fi
 
 archive=$(realpath -- "${1:?Usage: download-dependencies.sh ARCHIVE FEDORA_RELEASE ARCH}")
 release=${2:?Specify the target Fedora release}

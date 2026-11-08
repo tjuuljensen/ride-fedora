@@ -1,41 +1,42 @@
 #!/usr/bin/env python3
-"""Purpose:
-  Launch the RIDE-managed local MailTower email header analyzer.
+"""
+Purpose:
+    Launch the RIDE-managed local email header analyzer.
 
 Behavior:
-  Verify the owned static files, serve the single-page app on an ephemeral
-  IPv4 loopback port, and open the user's default browser. Requests are served
-  locally; request paths are not logged.
+    Verifies owned static files, serves the app on an ephemeral IPv4 loopback port, and opens the browser.
 
 Compatibility:
-  Python 3.9 or later on Fedora Workstation x86_64.
+    Python 3.9+ on Fedora Workstation x86_64.
 
 Usage:
-  ride-email-header-analyzer
+    ride-email-header-analyzer [--version]
 
-Inputs:
-  The owned app at ~/.local/share/ride-fedora/apps/email-header-analyzer and
-  its manifest at ~/.local/share/ride-fedora/owned-tools.
+Inputs / environment:
+    Owned app directory and its RIDE manifest under the user home.
 
-Side effects:
-  Starts a foreground loopback HTTP server until interrupted and opens a local
-  browser tab. It does not modify the app or browser profile.
+Outputs / side effects:
+    Runs a foreground loopback HTTP server until interrupted; does not modify the app or browser profile.
 
 Prerequisites:
-  Python 3.9 or later and a desktop browser for interactive use.
+    Python standard library and a desktop browser.
 
-Ownership and provenance:
-  RIDE Fedora 3.0.0 launcher for the MIT-licensed MailTower source recorded in
-  catalog/operations.json. The server binds only to 127.0.0.1.
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    RIDE v3 email header analyzer deployment.
 
 Version:
-  3.0.0
+    0.1.0 (__version__)
 
 Changelog:
-  3.0.0: Add loopback-only launcher for the local email header analyzer.
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import fcntl
@@ -161,6 +162,7 @@ def serve() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Launch the local email header analyzer.")
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("--tree-sha256", metavar="DIRECTORY", help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:

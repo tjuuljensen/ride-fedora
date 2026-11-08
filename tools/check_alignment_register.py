@@ -1,5 +1,40 @@
 #!/usr/bin/env python3
-"""Validate the pinned Fedora/Windows capability-difference register."""
+"""
+Purpose:
+    Validate the pinned Fedora and Windows capability-difference register.
+
+Behavior:
+    Checks register structure, contract revision pins, source revisions, and recorded capability entries.
+
+Compatibility:
+    Python 3.11+; no third-party modules.
+
+Usage:
+    python3 tools/check_alignment_register.py [--version]
+
+Inputs / environment:
+    Capability register and shared contract reference in this repository.
+
+Outputs / side effects:
+    Prints validation errors and exits nonzero on invalid data; makes no changes.
+
+Prerequisites:
+    Python standard library.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    RIDE cross-platform alignment register.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
+"""
+
+__version__ = "0.1.0"
 
 import argparse
 import hashlib
@@ -87,7 +122,9 @@ def validate_repository(root=ROOT):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
+    parser.parse_args()
     errors, count = validate_repository()
     if errors:
         for error in errors:

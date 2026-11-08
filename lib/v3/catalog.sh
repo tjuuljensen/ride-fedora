@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Validate the RIDE v3 operation catalog and selected profiles.
+#
+# Behavior:
+#   Checks catalog structure, declarations, target scope, and action constraints before planning.
+#
+# Compatibility:
+#   Bash on Fedora; loaded by the RIDE v3 client.
+#
+# Usage:
+#   Sourced by ride.sh; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog and profile JSON paths from the RIDE client environment.
+#
+# Outputs / side effects:
+#   Read-only validation; reports invalid data through the shared RIDE error handler.
+#
+# Prerequisites:
+#   Bash, jq, and the RIDE v3 common module.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 catalog schema and behavior contract.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_validate_catalog() {
   [[ -r "$RIDE_CATALOG" ]] || ride_die "catalog not readable: $RIDE_CATALOG"

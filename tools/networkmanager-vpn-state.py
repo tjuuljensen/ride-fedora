@@ -1,19 +1,42 @@
 #!/usr/bin/env python3
-"""Manage exact recovery snapshots for selected NetworkManager VPN keyfiles.
+"""
+Purpose:
+    Manage exact recovery snapshots for selected NetworkManager VPN keyfiles.
 
-Purpose: Preserve exact VPN profile keyfiles during a user-selected removal.
-Behavior: Verify UUIDs, snapshot private keyfiles, detect races, restore metadata,
-          and remove private snapshots only after verified recovery.
-Compatibility: Python 3.11 or newer on Fedora; no third-party modules.
-Usage: networkmanager-vpn-state.py {snapshot,verify,check-live,restore,discard}.
-Inputs: Private NetworkManager keyfiles, selected UUIDs, and a private state path.
-Side effects: Writes/removes mode-0600 recovery copies; restore recreates keyfiles.
-Prerequisites: Root for system keyfiles and RIDE's system-owned state directory.
-Owner: RIDE Fedora. Provenance: Fedora NetworkManager keyfile recovery.
-Version: 0.1.0.
+Behavior:
+    Verifies selected UUIDs, snapshots private keyfiles, detects races, restores metadata, and discards snapshots only after verified recovery.
+
+Compatibility:
+    Python 3.11+ on Fedora; no third-party modules.
+
+Usage:
+    networkmanager-vpn-state.py {snapshot|verify|check-live|restore|discard} [options] [--version]
+
+Inputs / environment:
+    Selected NetworkManager keyfiles, UUIDs, and private state path.
+
+Outputs / side effects:
+    Writes or removes mode-0600 snapshots; restore recreates selected keyfiles.
+
+Prerequisites:
+    Python standard library; root for system keyfiles and RIDE-owned state.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Fedora NetworkManager keyfile recovery.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import base64
@@ -313,6 +336,7 @@ def discard(args: argparse.Namespace) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("snapshot", "verify", "check-live", "restore", "discard"):
         cmd = sub.add_parser(name)

@@ -1,15 +1,42 @@
 #!/usr/bin/env bash
-# Purpose: own recommended Chrome policy defaults for the Chrome Flatpak wrapper.
-# Behavior: install one fixed JSON policy file without replacing existing policy or profiles.
-# Compatibility: Bash 5, jq, sha256sum, and Fedora 44 Workstation x86_64.
-# Usage: called by the RIDE v3 provider dispatcher.
-# Inputs: selectedValue contains a JSON array of fixed policy IDs.
-# Side effects: writes /etc/opt/chrome/policies/recommended/ride-fedora.json and ownership state.
-# Prerequisites: the Flathub Chrome Flatpak wrapper imports host Chrome policies.
-# Ownership: RIDE owns only its exact policy file and hash manifest.
-# Provenance: Google Chrome Enterprise policy documentation and Flathub Chrome wrapper.
-# Version: 3.0
+#
+# Purpose:
+#   Manage the selected Chrome recommended policy defaults.
+#
+# Behavior:
+#   Validates fixed policy IDs and changes only the RIDE-owned policy file;
+#   preserves existing policies and user browser profiles.
+#
+# Compatibility:
+#   Bash on the Fedora Chrome Flatpak wrapper target declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Validated catalog JSON containing selected policy IDs and test path overrides.
+#
+# Outputs / side effects:
+#   Writes the exact recommended policy file and its RIDE ownership manifest.
+#
+# Prerequisites:
+#   Bash, jq, sha256sum, and the selected Chrome Flatpak wrapper.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   Google Chrome Enterprise policy documentation and the Flathub Chrome wrapper.
+#
+# Version:
+#   3.0.0, shared with the RIDE v3 client.
+#
+# Changelog:
+#   - 3.0.0: Align the module header and version with the RIDE v3 client.
+#
 
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 ride_chrome_policy_file() { printf '%s\n' "${RIDE_CHROME_POLICY_FILE:-/etc/opt/chrome/policies/recommended/ride-fedora.json}"; }
 ride_chrome_policy_manifest() { printf '%s\n' "${RIDE_CHROME_POLICY_MANIFEST:-/var/lib/ride-fedora/owned-chrome/setting.chrome-preferences.json}"; }
 

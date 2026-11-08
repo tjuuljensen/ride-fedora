@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage explicitly selected NetworkManager VPN keyfiles.
+#
+# Behavior:
+#   Validates selected connection identities and delegates snapshots and recovery to the state helper.
+#
+# Compatibility:
+#   Bash on Fedora targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog selections, NetworkManager keyfiles, and owned snapshots.
+#
+# Outputs / side effects:
+#   Changes only selected VPN connection files and RIDE-owned recovery snapshots.
+#
+# Prerequisites:
+#   Bash, jq, Python 3, and NetworkManager VPN state helper.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 setting lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_vpn_profiles_connection_dir() {
   if [[ "${RIDE_TEST_MODE:-0}" == 1 && -n "${RIDE_VPN_PROFILES_TEST_CONNECTION_DIR:-}" ]]; then

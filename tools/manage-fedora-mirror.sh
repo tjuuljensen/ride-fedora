@@ -1,28 +1,37 @@
 #!/usr/bin/env bash
-# Purpose: Create, update, inspect, and verify local Fedora DNF repository mirrors.
 #
-# Behavior: Uses DNF5 reposync with metadata and RPM signature checks. Before
-#           syncing Fedora repositories, checks that the target key is in RPM's
-#           keyring. Sync does not prune RPMs omitted from upstream metadata.
+# Purpose:
+#   Create, update, inspect, and verify local Fedora DNF repository mirrors.
 #
-# Compatibility: Bash 4+, Fedora systems with DNF5; not a POSIX sh script.
+# Behavior:
+#   Uses DNF5 reposync with metadata and RPM signature checks; verifies Fedora signing key trust before syncing and does not prune omitted RPMs.
 #
-# Usage: tools/manage-fedora-mirror.sh {list|plan|sync|verify} [options]
+# Compatibility:
+#   Bash 4+ on Fedora systems with DNF5.
 #
-# Inputs / environment: Fedora release, architecture, destination path, and
-#                       selected repository IDs; host Fedora keys and RPM keyring.
+# Usage:
+#   tools/manage-fedora-mirror.sh {list|plan|sync|verify} [options] [--help|--version]
 #
-# Outputs / side effects: sync downloads repository data and writes a TSV sync
-#                         manifest; list, plan, and verify are read-only.
+# Inputs / environment:
+#   Fedora release, architecture, destination, repository IDs, Fedora keys, and RPM keyring.
 #
-# Prerequisites: Bash, DNF5, dnf5-plugins, gpg, rpmkeys, awk, and coreutils.
+# Outputs / side effects:
+#   sync downloads repository data and writes a TSV manifest; list, plan, and verify are read-only.
 #
-# Author: RIDE Linux contributors.
+# Prerequisites:
+#   Bash, DNF5, dnf5-plugins, gpg, rpmkeys, awk, and coreutils.
 #
-# Version: 1.0.1
+# Author:
+#   RIDE Fedora maintainers.
 #
-# Changelog: 1.0.1 - Check Fedora key trust early and remove the sync lock on exit.
-#            1.0.0 - Initial standalone mirror manager.
+# Based on:
+#   Fedora DNF5 reposync and RPM signature verification documentation.
+#
+# Version:
+#   1.0.1
+#
+# Changelog:
+#   1.0.1: Align script header and version interface with the repository script model.
 
 set -o nounset
 set -o pipefail

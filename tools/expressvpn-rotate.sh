@@ -1,51 +1,37 @@
 #!/usr/bin/env bash
+#
 # Purpose:
 #   Select an allowed ExpressVPN location and optionally request a connection.
 #
 # Behavior:
-#   Read a newline-delimited location allowlist, choose a location other than
-#   the last successful request when possible, and call the current
-#   expressvpnctl connect command. Never disconnect first. A successful CLI
-#   exit means the request was accepted; it does not verify route or DNS state.
+#   Reads an explicit location allowlist, avoids the last successful request where possible, and invokes expressvpnctl connect without disconnecting first. A successful exit confirms request acceptance only.
 #
 # Compatibility:
-#   Bash 4.4+ on Linux with ExpressVPN's current Linux app and GNU coreutils.
-#   ExpressVPN documents Fedora 39+ on 64-bit systems.
+#   Bash 4.4+ on Linux with the ExpressVPN app and GNU coreutils.
 #
 # Usage:
-#   tools/expressvpn-rotate.sh [--dry-run | --rotate] [--config FILE]
-#       [--client FILE] [--help | --version]
-#   Default mode is --dry-run. Use --rotate to submit a connection request.
+#   tools/expressvpn-rotate.sh [--dry-run|--rotate] [--config FILE] [--client FILE] [--help|--version]
 #
 # Inputs / environment:
-#   Config defaults to $XDG_CONFIG_HOME/ride/expressvpn-rotate.conf, or
-#   ~/.config/ride/expressvpn-rotate.conf. Each nonblank, noncomment line is
-#   one exact ExpressVPN location name. State is kept in
-#   $XDG_STATE_HOME/ride/expressvpn-rotate, or ~/.local/state/ride/...
+#   User location allowlist and optional XDG config/state paths.
 #
 # Outputs / side effects:
-#   Dry run prints the selected location. --rotate invokes
-#   `expressvpnctl connect LOCATION` and records that request after a zero exit.
-#   It does not install packages, enable background mode, disconnect, schedule
-#   itself, change VPN settings, or verify network recovery.
+#   Dry run prints selection; --rotate submits a connection request and records it after zero exit. It does not verify route or DNS state.
 #
 # Prerequisites:
-#   An activated ExpressVPN Linux app; connection commands require the GUI to
-#   be running or ExpressVPN background mode to already be enabled. GNU flock,
-#   shuf, and a writable user config/state directory are required.
+#   Activated ExpressVPN app; GNU flock and shuf; writable user config/state directories.
 #
-# Ownership:
-#   User-scoped utility. It does not manage system or server schedules.
+# Author:
+#   RIDE Fedora maintainers.
 #
-# Provenance:
-#   Uses ExpressVPN's documented `expressvpnctl connect "LOCATION"` interface;
-#   see docs/migrations/system-security-vpn-automation.md.
+# Based on:
+#   ExpressVPN documented expressvpnctl connect interface; see docs/migrations/system-security-vpn-automation.md.
 #
 # Version:
 #   0.1.0
 #
 # Changelog:
-#   0.1.0: Replace the v2 disconnect-first randomizer with explicit locations.
+#   0.1.0: Align script header and version interface with the repository script model.
 
 set -Eeuo pipefail
 SCRIPT_VERSION=0.1.0

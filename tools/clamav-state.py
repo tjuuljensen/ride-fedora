@@ -1,42 +1,42 @@
 #!/usr/bin/env python3
-"""Purpose:
-  Snapshot and compare ClamAV signature data for the RIDE v3 package handler.
+"""
+Purpose:
+    Snapshot, hash, and restore ClamAV signature data for the v3 package handler.
 
 Behavior:
-  Hash regular files, directories, ownership, modes, timestamps, and xattrs;
-  copy and restore a complete tree while refusing symbolic links and special
-  files. An absent source tree is represented explicitly.
+    Hashes regular files and metadata, and copies or restores a tree while refusing symlinks and special files.
 
 Compatibility:
-  Python 3.9 or later on Linux.
+    Python 3.9+ on Linux.
 
 Usage:
-  python3 tools/clamav-state.py hash DIRECTORY
-  python3 tools/clamav-state.py copy SOURCE DESTINATION
-  python3 tools/clamav-state.py restore SNAPSHOT DESTINATION yes|no
+    python3 tools/clamav-state.py {hash|copy|restore} ... [--version]
 
-Inputs:
-  A ClamAV data directory and a private RIDE-owned snapshot directory.
+Inputs / environment:
+    ClamAV data tree and private snapshot destination.
 
-Side effects:
-  Reads metadata and file bytes; copy and restore create or replace the named
-  destination tree. The caller must run system-data operations as root.
+Outputs / side effects:
+    hash is read-only; copy and restore change only the named destination tree.
 
 Prerequisites:
-  Python 3.9 or later and a local Linux filesystem supporting ordinary file
-  metadata. Symbolic links and special files are rejected.
+    Python standard library and a local Linux filesystem; root for system data.
 
-Ownership and provenance:
-  RIDE Fedora project code; no external source.
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    RIDE v3 ClamAV package recovery.
 
 Version:
-  3.0.0
+    0.1.0 (__version__)
 
 Changelog:
-  3.0.0: Add exact-tree support for the ClamAV signature recovery handler.
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import hashlib
@@ -146,6 +146,7 @@ def restore_tree(snapshot: Path, destination: Path, existed: bool) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Manage exact ClamAV data snapshots.")
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
     hash_parser = subparsers.add_parser("hash")
     hash_parser.add_argument("directory", type=Path)

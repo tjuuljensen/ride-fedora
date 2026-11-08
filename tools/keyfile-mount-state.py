@@ -1,16 +1,41 @@
 #!/usr/bin/env python3
-"""Remove and exactly restore one explicitly selected keyfile mount mapping.
+"""
+Purpose:
+    Remove and exactly restore one explicitly selected keyfile mount mapping.
 
-Behavior: edit one crypttab mapper row and its matching fstab source only.
-Compatibility: Python 3.9+ on Fedora 44; production execution is root-only.
-Inputs: action (observe/remove/restore) and one mapper name.
-Side effects: remove/restore two system config rows and retain a private recovery record.
-Prerequisites: regular root-owned /etc/crypttab, /etc/fstab, and selected keyfile.
-Ownership: RIDE owns its private recovery record; selected rows require explicit operator selection.
-Provenance: migration of lib-fedora.sh RemoveKeyfileMounts; no upstream code copied.
-Version: RIDE client v3.
+Behavior:
+    Edits one crypttab mapper row and its matching fstab source, preserving exact recovery data.
+
+Compatibility:
+    Python 3.9+ on Fedora; production execution is root-only.
+
+Usage:
+    python3 tools/keyfile-mount-state.py {observe|remove|restore} --mapper NAME [--version]
+
+Inputs / environment:
+    One selected mapper name and system crypttab/fstab files.
+
+Outputs / side effects:
+    Remove or restore changes selected rows and stores a private recovery record.
+
+Prerequisites:
+    Python standard library; root-owned regular configuration files and selected keyfile.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Migration of lib-fedora.sh RemoveKeyfileMounts; no upstream code copied.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import base64
@@ -327,6 +352,7 @@ def restore(mapper: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("action", choices=("observe", "remove", "restore"))
     parser.add_argument("--mapper", required=True)
     args = parser.parse_args()

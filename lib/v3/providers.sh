@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Dispatch RIDE v3 observe, apply, unset, and restore actions to trusted handlers.
+#
+# Behavior:
+#   Maps declared catalog handler IDs to fixed local functions and commands.
+#
+# Compatibility:
+#   Bash on supported Fedora targets; loaded by the RIDE v3 client.
+#
+# Usage:
+#   Sourced by ride.sh; not a standalone command.
+#
+# Inputs / environment:
+#   Validated catalog entries and action names.
+#
+# Outputs / side effects:
+#   Dispatches operations; effects are limited by the selected handler and recovery contract.
+#
+# Prerequisites:
+#   Bash, jq, common runtime helpers, and applicable provider modules.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 provider registry.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_observe() {
   local entry=$1 handler name result

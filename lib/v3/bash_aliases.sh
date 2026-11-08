@@ -1,14 +1,42 @@
 #!/usr/bin/env bash
-# Purpose: Manage opt-in user Bash aliases through exact owned blocks.
-# Behavior: Preserve unrelated shell configuration and refuse edited RIDE blocks.
-# Compatibility: Bash 5 on the Fedora 44 Workstation x86_64 user target.
-# Usage: Sourced by ride.sh; catalog JSON is validated as data.
-# Inputs: A bounded JSON array of declared alias IDs.
-# Side effects: Edits marked blocks in ~/.bashrc and ~/.bash_aliases.
-# Prerequisites: Bash, jq, awk, sha256sum, and eza when ls-eza is selected.
-# Ownership: User-level shell configuration; no system files or arbitrary shell values.
-# Provenance: Eza upstream and ipify public address API documentation.
-# Version: 3.0.0
+#
+# Purpose:
+#   Apply and remove selected user Bash aliases with exact owned-block recovery.
+#
+# Behavior:
+#   Validates alias selections, preserves unrelated shell configuration, and restores the captured state for unset.
+#
+# Compatibility:
+#   Bash 5 on Fedora 44 Workstation x86_64; loaded by the RIDE v3 client.
+#
+# Usage:
+#   Sourced by ride.sh through the catalog provider; not a standalone command.
+#
+# Inputs / environment:
+#   Validated catalog JSON with selected alias IDs; HOME and RIDE state paths.
+#
+# Outputs / side effects:
+#   Updates only RIDE-owned blocks in ~/.bashrc and ~/.bash_aliases; stores recovery state under the user state directory.
+#
+# Prerequisites:
+#   Bash, jq, awk, sha256sum; eza when ls-eza is selected.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 client module; alias behavior follows the migrated RIDE defaults.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
+
 
 ride_bash_aliases_rc() { printf '%s/.bashrc\n' "$HOME"; }
 ride_bash_aliases_file() { printf '%s/.bash_aliases\n' "$HOME"; }

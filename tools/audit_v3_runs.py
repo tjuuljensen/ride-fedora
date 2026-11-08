@@ -1,10 +1,42 @@
-"""Read-only inventory of local RIDE v3 journals for migration review.
+#!/usr/bin/env python3
+"""
+Purpose:
+    Read-only inventory of local RIDE v3 run journals.
 
-Prints run IDs, status, changed operation IDs, and whether a completed restore
-exists. It never prints saved state values or changes a journal.
+Behavior:
+    Prints run IDs, status, changed operation IDs, and restore presence without exposing saved values or changing journals.
+
+Compatibility:
+    Python 3.11+; local filesystem.
+
+Usage:
+    python3 tools/audit_v3_runs.py [--state-dir DIR] [--version]
+
+Inputs / environment:
+    Local RIDE run journal directory.
+
+Outputs / side effects:
+    Prints a public-only inventory; makes no changes.
+
+Prerequisites:
+    Python standard library.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    RIDE v3 run journal format.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import json
@@ -90,6 +122,7 @@ def inventory(directory: Path) -> tuple[list[tuple[str, str, str, str]], int]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("--state-dir", type=Path, default=Path("/var/lib/ride-fedora/runs"),
                         help="local RIDE run directory (default: /var/lib/ride-fedora/runs)")
     args = parser.parse_args(argv)

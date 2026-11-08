@@ -1,65 +1,48 @@
 #!/usr/bin/env bash
 #
-# mac-vendor.sh
-#
 # Purpose:
-#   Look up the IEEE registry assignee/vendor for a MAC address or MAC prefix.
+#   Look up the IEEE registry assignee for a MAC address or prefix.
 #
-# Description:
-#   Bash port of mac-vendor.py. Downloads and caches IEEE public MAC assignment
-#   registries, then performs longest-prefix matching against normalized MAC
-#   addresses. Accepts positional addresses, piped input, or interactive input.
+# Behavior:
+#   Bash port of mac-vendor.py. Downloads and caches IEEE MA-L, MA-M, MA-S,
+#   and IAB public registries, then performs longest-prefix matching. Uses
+#   local lookup data and never submits queried addresses to an online API.
 #
-#   Supported registries:
-#     - MA-L / OUI   : 24-bit prefix
-#     - MA-M         : 28-bit prefix
-#     - MA-S / OUI36 : 36-bit prefix
-#     - IAB          : 36-bit prefix
+# Compatibility:
+#   Bash 4+ on Linux with awk, curl for refresh, and standard Unix utilities.
 #
 # Usage:
-#   bash mac-vendor.sh 00:1A:2B:33:44:55
-#   bash mac-vendor.sh --update
-#   bash mac-vendor.sh --offline --show-address 00:1A:2B:33:44:55
-#   bash mac-vendor.sh --quiet --json 00-1A-2B
+#   bash reference/mac-vendor.sh [options] [ADDRESS ...] [--version]
 #
-# Cache:
-#   Shares ieee-mac-vendors.tsv and metadata.json with mac-vendor.py under
-#   ${XDG_CACHE_HOME:-$HOME/.cache}/mac-vendor, or the --cache-dir directory.
-#   The default freshness threshold is seven days. --offline requires an
-#   existing cache and cannot be combined with --update.
+# Inputs / environment:
+#   Positional or piped addresses, XDG_CACHE_HOME, HOME, and optional IEEE
+#   HTTPS downloads. Shares cache files with mac-vendor.py.
 #
-# Output model:
-#   Default output includes the vendor, registry, prefix, and MAC flag notes.
-#   --quiet prints only vendor names; --json prints an array of lookup results.
-#   Together, --quiet and --json include only the organization field per query,
-#   with null for unknown vendors. --show-address adds registry addresses to
-#   normal text output.
+# Outputs / side effects:
+#   Prints text or JSON lookup results; refresh updates registry data and
+#   metadata in the selected local cache directory.
 #
-# Requirements:
-#   Bash 4+, awk, and standard Unix utilities including mktemp and stat.
-#   curl is required for downloads only. Python and jq are not required.
-#
-# Security / privacy note:
-#   Lookups use the local cache. Queried MAC addresses are never sent to an
-#   online lookup service.
-#
-# Limitations:
-#   Registry assignees do not prove a device's manufacturer or authenticity.
-#   Locally administered/randomized MAC addresses may not resolve meaningfully.
-#   Differences from Python include help layout, shell I/O errors, and curl
-#   transport diagnostics/timeouts. curl's low-speed timeout approximates
-#   urllib's read timeout.
+# Prerequisites:
+#   Bash, awk, mktemp, stat, and standard shell utilities; curl for downloads.
 #
 # Author:
-#   Torsten Juul-Jensen
+#   Torsten Juul-Jensen.
+#
+# Based on:
+#   reference/mac-vendor.py and IEEE public MAC assignment registries.
 #
 # Version:
-#   1.0.0
+#   1.0.0 (VERSION; exposed through --version).
 #
-# Date:
-#   2026-10-15
+# Changelog:
+#   1.0.0: Add the Bash implementation with the shared Python cache format.
 #
-
+# Details:
+#   Offline mode requires an existing cache and cannot be combined with
+#   --update. --quiet prints vendor names; --json prints lookup records.
+#   Registry assignees do not prove a device's manufacturer or authenticity.
+#   The Bash interface differs from Python in help layout and curl diagnostics.
+#
 set -o pipefail
 export LC_ALL=C
 VERSION=1.0.0

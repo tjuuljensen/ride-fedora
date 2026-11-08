@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage the declared ExpressVPN wrapper deployment.
+#
+# Behavior:
+#   Checks target support and maintains the RIDE-owned wrapper and its captured state.
+#
+# Compatibility:
+#   Bash on Fedora 44 x86_64 targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog selection, pinned artifact metadata, and system service state.
+#
+# Outputs / side effects:
+#   Changes only the declared ExpressVPN wrapper deployment and its recovery data.
+#
+# Prerequisites:
+#   Bash, DNF/RPM, systemd, and tools specified by the selected action.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 package lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_expressvpn_test_path() {
   local variable=$1 default=$2

@@ -4,35 +4,35 @@
 #   Download and maintain verified Linux distribution images.
 #
 # Behavior:
-#   Resolve publisher releases, verify SHA-256, skip duplicates, and rotate.
+#   Resolves publisher releases, verifies SHA-256 digests, reuses verified duplicates, and rotates owned copies.
 #
 # Compatibility:
-#   POSIX sh on Unix; requires curl, jq, and a SHA-256 utility.
+#   POSIX sh on Unix.
 #
 # Usage:
-#   tools/download-linux-images.sh {list,plan,fetch,verify,prune} [options]
+#   tools/download-linux-images.sh {list|plan|fetch|verify|prune} [options] [--help|--version]
 #
 # Inputs / environment:
-#   Selection ID, destination, HTTPS publisher metadata and image files.
+#   Selection ID, destination, publisher HTTPS metadata, and image files.
 #
 # Outputs / side effects:
-#   Writes images, manifest.json, and quarantine/ under the destination.
+#   Writes images, manifest.json, and quarantine/ beneath the selected destination.
 #
 # Prerequisites:
 #   curl, jq, mktemp, awk, sed, and sha256sum, shasum, or openssl.
 #
 # Author:
-#   tjuuljensen/ride-fedora maintainers.
+#   RIDE Fedora maintainers.
 #
 # Based on:
-#   lib/distro/lib-distro.sh as a design reference; no source copied.
+#   Legacy distro functions used as design references; no source copied.
 #
 # Version:
-#   0.1.0.
+#   0.1.0 (DI_VERSION_TOOL in the sourced common module).
 #
 # Changelog:
-#   - 0.1.0: Added POSIX shell full-image downloads, manifest reuse, and rotation.
-#
+#   0.1.0: Align script header and version interface with the repository script model.
+
 DI_IDS='debian debian-netinst ubuntu ubuntu-server fedora fedora-server kali kali-live mint tails raspios-lite raspios-full securityonion arch'
 SCRIPT_DIR=$(CDPATH= cd -P "$(dirname "$0")" && pwd) || exit 1
 . "$SCRIPT_DIR/lib/image-download-common.sh" || exit 1
@@ -137,6 +137,10 @@ resolve_image() {
     esac
 }
 
+if [ "${1-}" = --version ]; then
+    printf "%s %s\n" "${0##*/}" "$DI_VERSION_TOOL"
+    exit 0
+fi
 if [ "${1-}" = --help ] || [ "${1-}" = -h ]; then
     printf '%s\n' 'Usage: download-linux-images.sh {list|plan|fetch|verify|prune} [selection|all] --destination DIR [--keep N] [--dry-run]'
     printf '%s\n' 'Selections:' "$DI_IDS" 'Requires curl, jq, and SHA-256 utility.'

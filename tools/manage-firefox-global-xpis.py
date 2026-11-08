@@ -1,34 +1,41 @@
 #!/usr/bin/env python3
-"""Manage a pinned Firefox add-on list through Fedora's global XPI directory.
-
+"""
 Purpose:
-    Install, observe, remove, restore, and finalize the repository-owned AMO
-    add-on set without altering administrator ExtensionSettings policy.
+    Manage the selected Firefox add-ons in Fedora global XPI storage.
+
 Behavior:
-    Download current public AMO XPIs, verify their publisher-provided SHA-256
-    and embedded IDs, and install owned files under Firefox's global extension
-    directory. Removal is restart-aware and keeps exact XPI recovery copies.
+    Verifies publisher hashes and embedded IDs, retains exact recovery copies, and preserves administrator policies and profile data.
+
 Compatibility:
     Python 3.11+ on Fedora 44 Workstation x86_64 with Firefox RPM.
+
 Usage:
-    manage-firefox-global-xpis.py [--manifest PATH] [--target PATH]
-      [--policy PATH] [--state PATH] [--backup-dir PATH]
-      check [--online] | observe | set-state configured|removal-pending|absent
-Inputs:
-    policies/firefox-extensions.json and HTTPS AMO metadata/XPI downloads.
-Side effects:
-    Writes root-owned XPI files to /usr/lib64/mozilla/extensions/<Firefox ID>,
-    plus protected ownership and pending-removal recovery state below
-    /var/lib/ride-fedora. It does not modify Firefox policies or profile data.
+    manage-firefox-global-xpis.py [paths] {check|observe|set-state} [--version]
+
+Inputs / environment:
+    Firefox add-on manifest and HTTPS AMO metadata/XPI downloads.
+
+Outputs / side effects:
+    Writes owned system XPI files and protected recovery state; removal respects Firefox restart state.
+
 Prerequisites:
-    Root privileges for default system paths and HTTPS access to AMO when
-    configuring the add-ons.
-Ownership and provenance:
-    RIDE Fedora; add-ons and metadata are from the Mozilla Add-ons service.
+    Python standard library, root for system paths, and HTTPS access for configuration.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Mozilla AMO add-ons and Fedora global extension directory.
+
 Version:
-    3.0.0.
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import hashlib
@@ -391,6 +398,7 @@ def set_state(manifest: dict[str, Any], target: Path, policy_path: Path,
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--target", type=Path, default=TARGET)
     parser.add_argument("--policy", type=Path, default=POLICY)

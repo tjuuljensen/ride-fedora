@@ -1,7 +1,42 @@
 #!/usr/bin/env python3
-"""Validate v3 JSON data and generate its operation reference."""
+"""
+Purpose:
+    Validate v3 JSON data and generate its operation reference.
+
+Behavior:
+    Checks catalog, profiles, schemas, and generated command and operation documentation.
+
+Compatibility:
+    Python 3.11+ with jsonschema.
+
+Usage:
+    python3 tools/validate_v3.py [--write-docs | --check-docs] [--version]
+
+Inputs / environment:
+    Repository JSON catalog, profile, and schema files.
+
+Outputs / side effects:
+    Read-only by default; --write-docs updates generated documentation.
+
+Prerequisites:
+    Python 3.11+ and jsonschema.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    RIDE v3 catalog and generated documentation tooling.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
+"""
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import json
@@ -174,6 +209,7 @@ def validate_migration_maps() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("--write-docs", action="store_true")
     parser.add_argument("--check-docs", action="store_true")
     args = parser.parse_args()

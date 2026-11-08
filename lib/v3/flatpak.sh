@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage the declared system Flathub remote and Flatpak application lifecycle.
+#
+# Behavior:
+#   Verifies remote identity and ownership before changing declared remote or app state.
+#
+# Compatibility:
+#   Bash on Fedora targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog operation, Flatpak installation state, and remote metadata.
+#
+# Outputs / side effects:
+#   May add or remove the selected system remote or application and stores RIDE ownership markers.
+#
+# Prerequisites:
+#   Bash, Flatpak, jq, and required metadata tools.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 Flatpak provider.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_flathub_name() { printf 'flathub\n'; }
 ride_flathub_url() { printf 'https://dl.flathub.org/repo/\n'; }

@@ -1,5 +1,42 @@
 #!/usr/bin/env bash
-# RIDE v3.0 email header analyzer deployment and observation.
+#
+# Purpose:
+#   Deploy and observe the RIDE email header analyzer application.
+#
+# Behavior:
+#   Manages the selected pinned application payload and its user launcher with owned-state checks.
+#
+# Compatibility:
+#   Bash on Fedora 44 x86_64 user targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog entry, verified artifact payload, and user home paths.
+#
+# Outputs / side effects:
+#   Writes the selected app beneath the user data directory and an owned launcher; records recovery state.
+#
+# Prerequisites:
+#   Bash, Python 3, and the declared archive verification tools.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 package lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
+
 
 ride_email_header_app_dir() {
   printf '%s/.local/share/ride-fedora/apps/email-header-analyzer\n' "$HOME"

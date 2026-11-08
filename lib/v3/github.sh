@@ -1,5 +1,42 @@
 #!/usr/bin/env bash
-# GitHub release metadata cache. No asset or credential is stored in this cache.
+#
+# Purpose:
+#   Fetch and cache validated GitHub release metadata for trusted providers.
+#
+# Behavior:
+#   Parses response metadata, bounds cache size and age, and does not cache assets or credentials.
+#
+# Compatibility:
+#   Bash on Linux; loaded by the RIDE v3 client.
+#
+# Usage:
+#   Sourced by trusted artifact providers; not a standalone command.
+#
+# Inputs / environment:
+#   HTTPS response headers and JSON metadata for declared releases.
+#
+# Outputs / side effects:
+#   Writes bounded release metadata cache files; does not store credentials or downloaded assets.
+#
+# Prerequisites:
+#   Bash, curl, jq, awk, and core utilities.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   GitHub REST API and release metadata behavior.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
+
 
 ride_github_header() {
   local header_file=$1 header_name=$2

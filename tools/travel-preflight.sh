@@ -1,17 +1,42 @@
 #!/usr/bin/env bash
-# Purpose: Capture travel readiness and prepare an offline Python test environment.
-# Behavior: Reports Git/disk/tool state, creates a pip wheelhouse, verifies an
-#          offline venv install, or writes a source/catalog checksum manifest.
-# Compatibility: Bash 4+; Fedora/Linux development host.
-# Usage: tools/travel-preflight.sh {report|wheelhouse|verify-wheelhouse|manifest} [OUTPUT_DIR]
-# Inputs: Repository checkout and tests/acceptance/requirements.txt.
-# Side effects: Writes only beneath OUTPUT_DIR (default .acceptance-runs/travel-prep).
-# Prerequisites: Git, Python 3, pip; wheelhouse requires network access.
-# Owner: RIDE Fedora maintainers.
-# Provenance: New RIDE travel preparation helper.
-# Version: 1.0.0
+#
+# Purpose:
+#   Capture travel readiness and prepare an offline Python test environment.
+#
+# Behavior:
+#   Reports Git, disk, and tool state; creates a pip wheelhouse; verifies offline venv install; or writes a source/catalog manifest.
+#
+# Compatibility:
+#   Bash 4+ on Fedora/Linux development host.
+#
+# Usage:
+#   tools/travel-preflight.sh {report|wheelhouse|verify-wheelhouse|manifest} [OUTPUT_DIR]; --version
+#
+# Inputs / environment:
+#   Repository checkout and tests/acceptance/requirements.txt.
+#
+# Outputs / side effects:
+#   Writes only beneath OUTPUT_DIR (default .acceptance-runs/travel-prep).
+#
+# Prerequisites:
+#   Git, Python 3, pip; wheelhouse creation needs network access.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE travel preparation helper.
+#
+# Version:
+#   1.0.0
+#
+# Changelog:
+#   1.0.0: Align script header and version interface with the repository script model.
 
 set -euo pipefail
+
+SCRIPT_VERSION=1.0.0
+if [[ ${1:-} == --version ]]; then printf "%s %s\n" "${0##*/}" "$SCRIPT_VERSION"; exit 0; fi
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 OUTPUT_DIR=${2:-"$ROOT/.acceptance-runs/travel-prep"}

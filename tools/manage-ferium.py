@@ -1,24 +1,42 @@
 #!/usr/bin/env python3
-"""Install or remove the RIDE-owned Ferium no-GUI binary.
+"""
+Purpose:
+    Install, observe, or remove the RIDE-owned Ferium binary.
 
-Purpose: Manage the optional Ferium CLI without touching its user data.
-Behavior: Fetch the fixed upstream release over HTTPS, verify the reported
-          version, record observed hashes, and remove only unchanged RIDE files.
-Compatibility: Python 3.11+ on Linux; used only on Fedora 44 Server x86_64.
-Usage: python3 tools/manage-ferium.py observe|install|remove
-Inputs: The current user's HOME and the fixed Ferium v4.7.1 release URL.
-Side effects: Owns ~/.local/opt/ride-fedora/ferium/4.7.1, a ~/.local/bin link,
-              and a private ownership manifest. Never changes Ferium config.
-Prerequisites: Python 3, curl, and a working network for install.
-Owner: RIDE Fedora maintainers. Provenance: Ferium upstream v4.7.1 release.
-Version: 3.0.0.
+Behavior:
+    Uses the pinned Ferium release, verifies its declared digest, and removes only unchanged owned files.
 
-The upstream Linux release does not publish a SHA-256 file. The asset is
-downloaded from its immutable version URL over HTTPS, then its archive and
-binary digests are recorded locally for integrity checks after installation.
+Compatibility:
+    Python 3.11+ on supported Fedora target.
+
+Usage:
+    python3 tools/manage-ferium.py {observe|install|remove} [--version]
+
+Inputs / environment:
+    Pinned Ferium artifact metadata in the helper and RIDE-owned install paths.
+
+Outputs / side effects:
+    Installs or removes the exact user-local binary and ownership manifest.
+
+Prerequisites:
+    Python standard library; HTTPS for installation.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Upstream Ferium project; artifact version is separate from this helper version.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import hashlib
@@ -238,6 +256,7 @@ def remove(home: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("action", choices=("observe", "install", "remove"))
     args = parser.parse_args()
     home = Path(os.environ.get("HOME", ""))

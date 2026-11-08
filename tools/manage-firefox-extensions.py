@@ -1,36 +1,42 @@
 #!/usr/bin/env python3
-"""Manage RIDE's Firefox ExtensionSettings policy.
-
+"""
 Purpose:
-    Validate the repository-owned Firefox extension manifest and merge its
-    entries into Firefox's system-wide policies.json without replacing other
-    administrator policies.
+    Manage RIDE Firefox ExtensionSettings policy and owned add-on state.
+
 Behavior:
-    ``check`` validates the manifest and can verify each extension against
-    Mozilla Add-ons. ``observe`` reports the owned lifecycle state.
-    ``set-state`` applies ``configured``, ``removal-pending``, or ``absent``;
-    final removal verifies Firefox is stopped and managed add-ons are absent
-    from discovered profiles before deleting the policy tombstones.
+    Validates the extension manifest, checks optional AMO metadata, applies policy tombstones, and supports restart-aware removal recovery.
+
+Compatibility:
+    Python 3.11+ on Fedora with Firefox; root for default system paths.
+
 Usage:
-    manage-firefox-extensions.py check [--online]
-    manage-firefox-extensions.py install [--offline]
-    manage-firefox-extensions.py remove
-    manage-firefox-extensions.py finalize-remove
-    manage-firefox-extensions.py observe
-    manage-firefox-extensions.py set-state configured|removal-pending|absent
-Inputs/environment:
-    The manifest defaults to ``policies/firefox-extensions.json``. Target and
-    state paths can be overridden with command-line options for testing.
-Outputs/side effects:
-    Installation updates ``/etc/firefox/policies/policies.json`` and writes
-    ownership state below ``/var/lib/ride-fedora``. Existing policy files are
-    backed up before changes. Online checks download XPIs to temporary files.
+    manage-firefox-extensions.py {check|install|remove|finalize-remove|observe|set-state} [options] [--version]
+
+Inputs / environment:
+    Repository Firefox extension manifest; optional HTTPS AMO metadata.
+
+Outputs / side effects:
+    Updates the system Firefox policy file and RIDE ownership state; preserves other administrator policy.
+
 Prerequisites:
-    Python 3 standard library, HTTPS access to addons.mozilla.org for online
-    checks, and root privileges when writing the default system paths.
+    Python standard library; HTTPS only for online checks and install.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Mozilla Firefox policies and AMO metadata.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import copy
@@ -624,6 +630,7 @@ def set_state(manifest: dict[str, Any], target: Path, state_path: Path, desired:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET)
     parser.add_argument("--state", type=Path, default=DEFAULT_STATE)

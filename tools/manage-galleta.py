@@ -1,20 +1,43 @@
 #!/usr/bin/env python3
-"""Install or remove the pinned Debian-built Galleta CLI for the current user.
+"""
+Purpose:
+    Install, observe, or remove the pinned Debian-built Galleta CLI for the current user.
 
-Purpose: Preserve the legacy Internet Explorer cookie parser capability.
-Behavior: Verify a pinned Debian package, extract only its Galleta binary and
-          license text, and remove only unchanged RIDE-owned files.
-Compatibility: Python 3.11+ on Linux x86_64.
-Usage: python3 tools/manage-galleta.py observe|install|remove
-Inputs: Fixed Debian package URL and SHA-256 below.
-Side effects: Owns ~/.local/bin/galleta and a private ownership manifest.
-Prerequisites: Python standard library and network access for install.
-Ownership: User-local install; RIDE owns only its unchanged binary and manifest.
-Provenance: Debian galleta 1.0+20040505-12, upstream BSD-3-Clause source.
-Version: 3.0.0.
+Behavior:
+    Verifies a pinned Debian package, extracts only the binary and license, and removes only unchanged RIDE-owned files.
+
+Compatibility:
+    Python 3.11+ on Linux x86_64.
+
+Usage:
+    python3 tools/manage-galleta.py {observe|install|remove} [--version]
+
+Inputs / environment:
+    Pinned Debian package URL and SHA-256 in the helper.
+
+Outputs / side effects:
+    Owns ~/.local/bin/galleta and its private ownership manifest.
+
+Prerequisites:
+    Python standard library; HTTPS for installation.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Debian Galleta package and upstream BSD-3-Clause source.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
+SCRIPT_VERSION = __version__
 
 import hashlib
 import io
@@ -254,6 +277,9 @@ def remove(home: Path) -> None:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--version"]:
+        print(f"{Path(__file__).name} {SCRIPT_VERSION}")
+        return 0
     if len(sys.argv) != 2 or sys.argv[1] not in {"observe", "install", "remove"}:
         print(f"usage: {Path(sys.argv[0]).name} observe|install|remove", file=sys.stderr)
         return 2

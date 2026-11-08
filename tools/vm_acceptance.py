@@ -1,10 +1,41 @@
-"""Disposable QEMU guest for RIDE's cross-distro acceptance contract.
+"""
+Purpose:
+    Provide disposable QEMU guest lifecycle and acceptance helpers.
 
-The host owns VM creation and SSH transport. Test assertions stay independent
-of the guest's package manager; target-specific observations belong in tests.
+Behavior:
+    Builds temporary overlays and cloud-init seeds, starts guests, runs bounded commands, and retains requested evidence.
+
+Compatibility:
+    Python 3.12+ on Linux; imported by acceptance tooling and tests.
+
+Usage:
+    Imported from tools.verify-acceptance-image; no standalone CLI.
+
+Inputs / environment:
+    Acceptance target metadata, image path, output directory, and guest command selections.
+
+Outputs / side effects:
+    Creates VM overlays, seed files, transcripts, logs, and metadata under the caller output directory.
+
+Prerequisites:
+    Python standard library, QEMU, qemu-img, cloud-localds or genisoimage, and SSH tools.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    RIDE disposable VM acceptance procedure.
+
+Version:
+    1.0.0 (__version__)
+
+Changelog:
+    1.0.0: Add structured module metadata and a version constant.
 """
 
 from __future__ import annotations
+
+__version__ = "1.0.0"
 
 import hashlib
 import json

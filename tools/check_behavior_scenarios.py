@@ -1,5 +1,40 @@
 #!/usr/bin/env python3
-"""Validate the pinned shared behavior scenarios and Fedora test adapter."""
+"""
+Purpose:
+    Validate shared behavior scenario pins and the Fedora test adapter.
+
+Behavior:
+    Checks scenario and adapter revisions, contract digest, IDs, and mappings.
+
+Compatibility:
+    Python 3.11+; no third-party modules.
+
+Usage:
+    python3 tools/check_behavior_scenarios.py [--check] [--version]
+
+Inputs / environment:
+    Pinned scenario JSON, contract reference, and Fedora adapter.
+
+Outputs / side effects:
+    Prints validation status; makes no changes.
+
+Prerequisites:
+    Python standard library.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    RIDE shared behavior scenario contract.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
+"""
+
+__version__ = "0.1.0"
 
 import argparse
 import ast
@@ -108,6 +143,7 @@ def validate_repository(root=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("--check", action="store_true", help="validate pins and test mappings")
     args = parser.parse_args()
     errors, count, revision = validate_repository()

@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage declared Firefox preferences and extension deployments.
+#
+# Behavior:
+#   Applies, removes, observes, and restores only RIDE-owned Firefox policy files and selected add-ons.
+#
+# Compatibility:
+#   Bash on Fedora targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog selection, Firefox policy files, and owned manifests.
+#
+# Outputs / side effects:
+#   Writes selected system Firefox configuration and recovery state; preserves unowned files.
+#
+# Prerequisites:
+#   Bash, jq, and the declared Firefox helper tools.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 Firefox setting lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_firefox_preferences_files() {
   printf '%s\n' \

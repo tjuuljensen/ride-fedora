@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage RIDE v3 run journals and exact-state snapshots.
+#
+# Behavior:
+#   Creates, updates, validates, and reads private run-state files for apply, unset, and restore.
+#
+# Compatibility:
+#   Bash on Linux; loaded by the RIDE v3 client.
+#
+# Usage:
+#   Sourced by ride.sh; not a standalone command.
+#
+# Inputs / environment:
+#   Run actions, operation IDs, state directory, and JSON journal data.
+#
+# Outputs / side effects:
+#   Writes mode-restricted journals and owned-state snapshots beneath the RIDE state directory.
+#
+# Prerequisites:
+#   Bash, jq, mktemp, and core utilities.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 recovery contract.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_journal_write() {
   local file=$1 jq_filter=$2 temp

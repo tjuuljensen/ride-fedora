@@ -4,35 +4,35 @@
 #   Download and maintain verified virtual-machine images.
 #
 # Behavior:
-#   Resolve current releases, verify SHA-256, skip duplicates, and rotate.
+#   Resolves releases, verifies SHA-256 digests, reuses verified duplicates, imports selected local images, and rotates owned copies.
 #
 # Compatibility:
-#   POSIX sh on Unix; requires curl, jq, and a SHA-256 utility.
+#   POSIX sh on Unix.
 #
 # Usage:
-#   tools/download-vm-images.sh {list,plan,fetch,import,verify,prune} [options]
+#   tools/download-vm-images.sh {list|plan|fetch|import|verify|prune} [options] [--help|--version]
 #
 # Inputs / environment:
-#   Selection ID, destination, HTTPS metadata, or local SIFT OVA.
+#   Selection ID, destination, publisher HTTPS metadata, or local SIFT OVA.
 #
 # Outputs / side effects:
-#   Writes VM archives, manifest.json, and quarantine/ under the destination.
+#   Writes VM archives, manifest.json, and quarantine/ beneath the selected destination.
 #
 # Prerequisites:
 #   curl, jq, mktemp, awk, sed, and sha256sum, shasum, or openssl.
 #
 # Author:
-#   tjuuljensen/ride-fedora maintainers.
+#   RIDE Fedora maintainers.
 #
 # Based on:
-#   lib/vm/lib-vm.sh as a design reference; no source copied.
+#   Legacy VM functions used as design references; no source copied.
 #
 # Version:
-#   0.1.0.
+#   0.1.0 (DI_VERSION_TOOL in the sourced common module).
 #
 # Changelog:
-#   - 0.1.0: Added verified VM downloads, SIFT import, and rotation.
-#
+#   0.1.0: Align script header and version interface with the repository script model.
+
 DI_IDS='remnux-vmware remnux-virtualbox kali-vmware kali-virtualbox sift sof-elk'
 SCRIPT_DIR=$(CDPATH= cd -P "$(dirname "$0")" && pwd) || exit 1
 . "$SCRIPT_DIR/lib/image-download-common.sh" || exit 1
@@ -96,6 +96,10 @@ resolve_image() {
     esac
 }
 
+if [ "${1-}" = --version ]; then
+    printf "%s %s\n" "${0##*/}" "$DI_VERSION_TOOL"
+    exit 0
+fi
 if [ "${1-}" = --help ] || [ "${1-}" = -h ]; then
     printf '%s\n' 'Usage: download-vm-images.sh {list|plan|fetch|import|verify|prune} [selection|all] --destination DIR [--file OVA] [--keep N] [--dry-run]'
     printf '%s\n' 'Selections:' "$DI_IDS" 'SIFT requires portal login and local import.'

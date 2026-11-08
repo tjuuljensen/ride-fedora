@@ -1,16 +1,38 @@
 #!/usr/bin/env python3
-"""Validate and report the scoped RIDE v2-to-v3 migration ledger.
+"""
+Purpose:
+    Validate and report the scoped RIDE v2-to-v3 migration ledger.
 
-Purpose: Keep every pinned workstation and generic-server v2 outcome visible.
-Behavior: Compare the ledger with the legacy source inventory and v3 catalog,
-          then print progress or check/generate the Markdown report.
-Compatibility: Python 3.11 or newer; no third-party modules.
-Usage: python3 tools/migration_progress.py [--summary | --json | --check | --write-docs]
-Inputs: migration/outcomes.json, legacy source names, catalog, and evidence files.
-Side effects: --write-docs replaces only docs/migrations/progress.md; other modes read only.
-Prerequisites: Run from any directory with this repository available.
-Owner: RIDE Linux repository. Provenance: local v2 migration inventory.
-Version: 0.4.0.
+Behavior:
+    Compares the ledger with pinned workstation and server source inventories,
+    then prints progress or checks and generates the Markdown report.
+
+Compatibility:
+    Python 3.11+; no third-party modules.
+
+Usage:
+    python3 tools/migration_progress.py [--summary|--json|--check|--write-docs|--version]
+
+Inputs / environment:
+    migration/outcomes.json, legacy source names, catalog, and evidence files.
+
+Outputs / side effects:
+    --write-docs updates only docs/migrations/progress.md; other modes are read-only.
+
+Prerequisites:
+    Python 3.11+ and repository files; may run from any directory.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Local v2 migration inventory and pinned server source inventory.
+
+Version:
+    0.4.0 (VERSION; also exposed as __version__).
+
+Changelog:
+    0.4.0: Validate pinned migration evidence and generate the progress report.
 """
 
 from __future__ import annotations
@@ -33,6 +55,7 @@ LEDGER = ROOT / "migration" / "outcomes.json"
 REPORT = ROOT / "docs" / "migrations" / "progress.md"
 SECURITY_LAB_INVENTORY = ROOT / "migration" / "security-lab-inventory.json"
 VERSION = "0.4.0"
+__version__ = VERSION
 PROGRESS = {"unresolved", "assessed", "implemented", "operable", "supported", "resolved"}
 DISPOSITIONS = {"review", "migrate", "replace", "retire", "private", "unsupported"}
 RISK = {"low", "medium", "high"}

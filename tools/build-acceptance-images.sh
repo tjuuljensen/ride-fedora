@@ -1,16 +1,42 @@
 #!/usr/bin/env bash
-# Purpose: Download, authenticate, build, and inspect disposable Fedora acceptance images.
-# Behavior: Builds Workstation or Server qcow2 guests from Fedora Everything media and local Kickstarts.
-# Compatibility: Bash 4+; x86_64 Fedora/Linux host.
-# Usage: tools/build-acceptance-images.sh {fetch|build|inspect|boot|discard-incomplete} RELEASE EDITION [OUTPUT_ROOT]
-# Inputs: Fedora release 44/45; edition workstation/server; Fedora-signed media and local Kickstart.
-# Side effects: Writes downloads, build intermediates, logs, and qcow2 files beneath OUTPUT_ROOT.
-# Prerequisites: curl, gpg, qemu, qemu-img, genisoimage, isoinfo, libguestfs tools; KVM strongly preferred.
-# Owner: RIDE Fedora maintainers.
-# Provenance: Adapted from docs/acceptance/fedora-44-{workstation,server}-image.md.
-# Version: 1.0.0
+#
+# Purpose:
+#   Download, authenticate, build, and inspect disposable Fedora acceptance images.
+#
+# Behavior:
+#   Builds Workstation or Server qcow2 guests from Fedora Everything media and local Kickstarts.
+#
+# Compatibility:
+#   Bash 4+ on x86_64 Fedora/Linux host.
+#
+# Usage:
+#   tools/build-acceptance-images.sh {fetch|build|inspect|boot|discard-incomplete} RELEASE EDITION [OUTPUT_ROOT]; --version
+#
+# Inputs / environment:
+#   Fedora release 44/45, workstation/server edition, signed media, and local Kickstart.
+#
+# Outputs / side effects:
+#   Writes downloads, build intermediates, logs, and qcow2 files beneath OUTPUT_ROOT.
+#
+# Prerequisites:
+#   curl, gpg, QEMU, qemu-img, genisoimage, isoinfo, libguestfs tools; KVM preferred.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   Local Fedora acceptance image procedures.
+#
+# Version:
+#   1.0.0
+#
+# Changelog:
+#   1.0.0: Align script header and version interface with the repository script model.
 
 set -euo pipefail
+
+SCRIPT_VERSION=1.0.0
+if [[ ${1:-} == --version ]]; then printf "%s %s\n" "${0##*/}" "$SCRIPT_VERSION"; exit 0; fi
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 MODE=${1:-}

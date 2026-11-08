@@ -1,5 +1,40 @@
 #!/usr/bin/env python3
-"""Save names and preset selectors from the separate server repo, never values."""
+"""
+Purpose:
+    Refresh the name-only inventory of the separate server RIDE source.
+
+Behavior:
+    Reads server function names and preset selectors, records source commit and hashes, and excludes values.
+
+Compatibility:
+    Python 3.11+; source checkout is read-only.
+
+Usage:
+    python3 tools/refresh_server_inventory.py SERVER_RIDE_DIRECTORY [--version]
+
+Inputs / environment:
+    Path to the separate server RIDE checkout and its Git metadata.
+
+Outputs / side effects:
+    Replaces migration/server-inventory.json with names, selectors, and source hashes only.
+
+Prerequisites:
+    Python standard library and Git.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Server RIDE migration inventory procedure.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
+"""
+
+__version__ = "0.1.0"
 
 import argparse
 import hashlib
@@ -30,6 +65,7 @@ def selectors(path: Path, library_names: set[str]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("server_ride_directory", type=Path)
     args = parser.parse_args()
     directory = args.server_ride_directory.resolve()

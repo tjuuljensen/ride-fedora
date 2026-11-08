@@ -1,71 +1,50 @@
 #!/usr/bin/env python3
 """
-mac-vendor.py
-
 Purpose:
-  Look up the IEEE registry assignee/vendor for a MAC address or MAC prefix.
+    Look up the IEEE registry assignee for a MAC address or prefix.
 
-Description:
-  Downloads and caches IEEE public MAC assignment registries, then performs
-  longest-prefix matching against normalized MAC addresses.
+Behavior:
+    Downloads and caches IEEE MA-L, MA-M, MA-S, and IAB public registries,
+    then performs longest-prefix matching. Stale or missing data refreshes
+    automatically unless offline mode is selected; --update refreshes all
+    registries. Lookups use the local cache and never submit queried addresses.
 
-  Supported registries:
-    - MA-L / OUI   : 24-bit prefix
-    - MA-M         : 28-bit prefix
-    - MA-S / OUI36 : 36-bit prefix
-    - IAB          : 36-bit prefix
+Compatibility:
+    Python 3.10+ on supported operating systems; standard library only.
 
 Usage:
-  python3 mac-vendor.py 00:1A:2B:33:44:55
-  python3 mac-vendor.py --update
-  python3 mac-vendor.py --offline --show-address 00:1A:2B:33:44:55
-  python3 mac-vendor.py --quiet --json 00-1A-2B
+    python3 reference/mac-vendor.py [options] [ADDRESS ...] [--version]
 
-Cache:
-  Shares ieee-mac-vendors.tsv and metadata.json with mac-vendor.sh under
-  $XDG_CACHE_HOME/mac-vendor, or $HOME/.cache/mac-vendor when XDG_CACHE_HOME
-  is unset or empty. --cache-dir overrides this location for either script.
-  Both scripts can read and refresh the same cache.
+Inputs / environment:
+    Positional addresses or piped input; XDG_CACHE_HOME, HOME, cache options,
+    and optional IEEE HTTPS downloads. Both Python and Bash versions share the
+    same cache files.
 
-  The default freshness threshold is seven days, configurable with
-  --max-age-days. Missing, empty, or stale caches are refreshed automatically
-  unless --offline is set. --offline performs no downloads and requires an
-  existing nonempty cache; stale caches are accepted in offline mode.
+Outputs / side effects:
+    Prints text or JSON lookup results; refresh writes registry data and
+    metadata to the selected local cache directory.
 
-  --update explicitly refreshes all four IEEE registries. On a terminal,
-  --update without positional addresses exits after refreshing; otherwise,
-  lookup continues using positional addresses or piped input. Empty query
-  input exits 2. Combining --update with --offline is a CLI error (exit 2),
-  detected before any cache access or download.
-
-Output model:
-  Default output includes the vendor, registry, prefix, and MAC flag notes.
-  --show-address adds registry addresses to normal text output.
-  --quiet prints only vendor names (Unknown for unmatched queries) and
-  suppresses download progress messages.
-  --json prints an array of complete lookup results, one per query.
-  Together, --quiet and --json include only the organization field per query,
-  with null for unknown vendors, for example:
-    [{"organization": "Example Vendor"}, {"organization": null}]
-
-Security / privacy note:
-  This script performs local lookup against a cached IEEE database. It does not
-  submit queried MAC addresses to an online lookup API.
-
-Limitations:
-  A MAC vendor lookup identifies the registry assignee for a prefix. It does not
-  prove the current physical manufacturer, device type, owner, or authenticity
-  of the device. Locally administered/randomized MAC addresses often cannot be
-  meaningfully resolved.
+Prerequisites:
+    Python 3.10+; HTTPS access for automatic refresh unless --offline is used.
 
 Author:
-  Torsten Juul-Jensen
+    Torsten Juul-Jensen.
+
+Based on:
+    IEEE public MAC address assignment registries; no source code adapted.
 
 Version:
-  1.0.0
+    1.0.0 (VERSION; exposed through --version).
 
-Date:
-  2026-10-15
+Changelog:
+    1.0.0: Add longest-prefix lookup across the IEEE public registries.
+
+Details:
+    --offline requires an existing nonempty cache and accepts stale data.
+    --update without addresses exits after refreshing when input is a terminal.
+    --quiet prints vendor names; --json emits complete records, or only the
+    organization field when combined with --quiet. Registry assignees do not
+    prove device manufacturer, type, owner, or authenticity.
 """
 
 from __future__ import annotations

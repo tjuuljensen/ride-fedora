@@ -1,19 +1,42 @@
 #!/usr/bin/env python3
-"""Render the scoped workstation and server outcome queue.
+"""
+Purpose:
+    Render or check the scoped workstation and server migration burndown.
 
-Purpose: Preserve exact v2 source and preset mappings beside current progress.
-Behavior: Compare pinned function inventories with the migration ledger and
-          render or check the generated Markdown burndown.
-Compatibility: Python 3.11 or newer; no third-party modules.
-Usage: python3 tools/build_burndown.py [--write | --check]
-Inputs: v2 source, pinned server inventory, migration ledger, and plan.
-Side effects: --write replaces only docs/workstation-server-burndown.md.
-Prerequisites: Run from any directory with this repository available.
-Owner: RIDE Linux repository. Provenance: local v2 migration inventory.
-Version: 0.2.1.
+Behavior:
+    Compares pinned source inventories with the migration ledger and generates the Markdown report.
+
+Compatibility:
+    Python 3.11+; no third-party modules.
+
+Usage:
+    python3 tools/build_burndown.py [--write | --check] [--version]
+
+Inputs / environment:
+    Legacy source inventories, server inventory, migration ledger, and plan.
+
+Outputs / side effects:
+    --write updates only docs/workstation-server-burndown.md; other modes are read-only.
+
+Prerequisites:
+    Python 3.11+ and repository files.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Local v2 migration inventory.
+
+Version:
+    0.2.1 (__version__)
+
+Changelog:
+    0.2.1: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.2.1"
 
 import argparse
 import json
@@ -312,6 +335,7 @@ def render() -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()

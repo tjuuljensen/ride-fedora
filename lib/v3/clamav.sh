@@ -1,5 +1,42 @@
 #!/usr/bin/env bash
-# RIDE v3 Fedora ClamAV package and initial signature lifecycle.
+#
+# Purpose:
+#   Manage the Fedora ClamAV package and initial signature lifecycle.
+#
+# Behavior:
+#   Inspects, applies, removes, and restores the declared ClamAV package and signature state.
+#
+# Compatibility:
+#   Bash on Fedora 44 x86_64 targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog operation and system package/service state.
+#
+# Outputs / side effects:
+#   Changes only the declared package, signature files, and RIDE-owned recovery data.
+#
+# Prerequisites:
+#   Bash, DNF/RPM, systemd, Python 3, and the ClamAV state helper.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 ClamAV package lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
+
 
 RIDE_CLAMAV_DATA_DIR=/var/lib/clamav
 RIDE_CLAMAV_OWNER_DIR=/var/lib/ride-fedora/owned-tools/package.clamav

@@ -1,20 +1,42 @@
 #!/usr/bin/env python3
-"""Boot one freshly built acceptance image, verify its target, and retain evidence.
+"""
+Purpose:
+    Boot a freshly built acceptance image, verify its target, and retain evidence.
 
-Purpose: Verify a locally built Fedora qcow2 boots to cloud-init and SSH.
-Behavior: Uses the VM harness with a fresh overlay, checks target identity,
-          runs only read-only guest commands, then shuts the VM down.
-Compatibility: Python 3.12+; x86_64 Linux host.
-Usage: python3 tools/verify-acceptance-image.py IMAGE RELEASE EDITION OUTPUT_DIR [--accel kvm|tcg]
-Inputs: Fedora qcow2, release 44/45, edition workstation/server, output directory.
-Side effects: Creates disposable overlay, cloud-init seed, SSH key, logs, and transcript under OUTPUT_DIR.
-Prerequisites: QEMU, qemu-img, genisoimage, SSH tools; KVM or slower TCG.
-Owner: RIDE Fedora maintainers.
-Provenance: Uses tools/vm_acceptance.py VM lifecycle and target checks.
-Version: 1.0.0
+Behavior:
+    Uses a fresh VM overlay, checks Fedora target identity, runs read-only guest commands, and shuts the VM down.
+
+Compatibility:
+    Python 3.12+ on x86_64 Linux host.
+
+Usage:
+    python3 tools/verify-acceptance-image.py IMAGE RELEASE EDITION OUTPUT_DIR [--accel kvm|tcg] [--version]
+
+Inputs / environment:
+    Fedora qcow2 image and matching build output.
+
+Outputs / side effects:
+    Creates overlay, cloud-init seed, SSH key, logs, and transcript under OUTPUT_DIR.
+
+Prerequisites:
+    QEMU, qemu-img, genisoimage, SSH tools, and KVM or slower TCG.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    tools/vm_acceptance.py VM lifecycle and target checks.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import hashlib
@@ -31,6 +53,7 @@ from tools.vm_acceptance import VM  # noqa: E402
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("image", type=Path)
     parser.add_argument("release", choices=("44", "45"))
     parser.add_argument("edition", choices=("workstation", "server"))

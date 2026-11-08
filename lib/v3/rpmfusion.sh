@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage the declared Fedora RPM Fusion repository setting.
+#
+# Behavior:
+#   Checks installed release packages and exact RIDE marker state before apply, unset, or restore.
+#
+# Compatibility:
+#   Bash on Fedora 44 x86_64 targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog operation and Fedora package/key state.
+#
+# Outputs / side effects:
+#   Changes selected RPM Fusion release packages and the exact RIDE ownership marker.
+#
+# Prerequisites:
+#   Bash, RPM/DNF, and filesystem metadata tools.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 setting lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_rpmfusion_marker_dir() { printf '/var/lib/ride-fedora/ownership\n'; }
 ride_rpmfusion_marker() { printf '%s/rpmfusion-repositories.json\n' "$(ride_rpmfusion_marker_dir)"; }

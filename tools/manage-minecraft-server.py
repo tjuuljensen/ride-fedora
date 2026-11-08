@@ -1,19 +1,43 @@
 #!/usr/bin/env python3
-"""Manage RIDE's pinned Minecraft Java server artifact.
+"""
+Purpose:
+    Manage the pinned Minecraft Java server artifact.
 
-Purpose: install or remove the official versioned server JAR for the current user.
-Behavior: verify Mojang's content-addressed SHA-1 URL, Java 25+, and owned files.
-Compatibility: Python 3.11+ on Fedora 44 x86_64.
-Usage: manage-minecraft-server.py {observe|install|remove}
-Inputs: no untrusted catalog or shell input; release metadata is pinned below.
-Side effects: writes only ~/.local/opt/ride-fedora/minecraft-server/26.3.
-Prerequisites: Python standard library; Java 25 is required for install.
-Ownership: the user owns this helper; RIDE owns only the versioned JAR directory.
-Provenance: official Mojang Java Edition 26.3 server JAR; see docs/migrations/generic-server-20.md.
-Version: 0.1.0
+Behavior:
+    Verifies Mojang content-addressed metadata and Java requirements, then owns a versioned server JAR directory.
+
+Compatibility:
+    Python 3.11+ on Fedora 44 x86_64.
+
+Usage:
+    manage-minecraft-server.py {observe|install|remove} [--version]
+
+Inputs / environment:
+    Pinned Mojang release metadata and current user home.
+
+Outputs / side effects:
+    Writes only the versioned user-local server directory and its ownership metadata.
+
+Prerequisites:
+    Python standard library; Java 25 for install and HTTPS for download.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Official Mojang Java Edition server release; see migration documentation.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
+SCRIPT_VERSION = __version__
 
 import hashlib
 import json
@@ -185,6 +209,9 @@ def remove(root: Path) -> None:
 
 
 def main(argv: list[str]) -> int:
+    if argv[1:] == ["--version"]:
+        print(f"{Path(__file__).name} {SCRIPT_VERSION}")
+        return 0
     if len(argv) != 2 or argv[1] not in {"observe", "install", "remove"}:
         print("usage: manage-minecraft-server.py {observe|install|remove}", file=sys.stderr)
         return 2

@@ -1,22 +1,42 @@
 #!/usr/bin/env python3
-"""Add a locally built and inspected Fedora image to the VM target matrix.
+"""
+Purpose:
+    Register a locally built and inspected Fedora image in the VM target matrix.
 
-Purpose: Register a verified Fedora 44/45 Workstation or Server image.
-Behavior: Confirms the build manifest hashes against the ISO, Kickstart,
-          checksum file, and qcow2, then clones the matching Fedora 44 target
-          metadata with the new target identity and evidence digests.
-Compatibility: Python 3.12+.
-Usage: python3 tools/register-acceptance-target.py IMAGE RELEASE EDITION BUILD_DIR
-Inputs: Locally built image, its manifest, installer ISO, signed CHECKSUM file,
-        and tests/acceptance/fedora-RELEASE-EDITION.ks.
-Side effects: Updates tests/acceptance/targets.json after all checks pass.
-Prerequisites: Python standard library and a completed build-acceptance-images.sh build.
-Owner: RIDE Fedora maintainers.
-Provenance: Target metadata model in tests/acceptance/targets.json.
-Version: 1.0.0
+Behavior:
+    Verifies build manifest digests against source media and image before updating target metadata.
+
+Compatibility:
+    Python 3.12+; Linux repository checkout.
+
+Usage:
+    python3 tools/register-acceptance-target.py IMAGE RELEASE EDITION BUILD_DIR [--version]
+
+Inputs / environment:
+    Image, build manifest, installer ISO, signed checksum file, and Kickstart.
+
+Outputs / side effects:
+    Updates tests/acceptance/targets.json after all checks pass.
+
+Prerequisites:
+    Python standard library and completed acceptance image build.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Target metadata model in tests/acceptance/targets.json.
+
+Version:
+    0.1.0 (__version__)
+
+Changelog:
+    0.1.0: Align script metadata and version interface with the repository script model.
 """
 
 from __future__ import annotations
+
+__version__ = "0.1.0"
 
 import argparse
 import hashlib
@@ -48,6 +68,7 @@ def read_manifest(path: Path) -> dict[str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"{Path(__file__).name} {__version__}")
     parser.add_argument("image", type=Path)
     parser.add_argument("release", choices=("44", "45"))
     parser.add_argument("edition", choices=("workstation", "server"))

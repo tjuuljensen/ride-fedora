@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage one explicitly selected encrypted keyfile mount mapping.
+#
+# Behavior:
+#   Validates the mapper selection and delegates safe observation, removal, and exact recovery to its helper.
+#
+# Compatibility:
+#   Bash on Fedora targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog entry with one selected mapper name and owned helper state.
+#
+# Outputs / side effects:
+#   Changes only the selected keyfile mapping and RIDE recovery state.
+#
+# Prerequisites:
+#   Bash, jq, Python 3, and the keyfile mount state helper.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 setting lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 ride_keyfile_mounts_mapper() {
   local entry=$1 value

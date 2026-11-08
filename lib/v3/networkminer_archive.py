@@ -1,5 +1,40 @@
 #!/usr/bin/env python3
-"""Validate and manage the pinned NetworkMiner ZIP payload."""
+"""
+Purpose:
+    Validate and manage the pinned NetworkMiner ZIP payload.
+
+Behavior:
+    Rejects unsafe archive members, extracts bounded content, and verifies an owned payload manifest.
+
+Compatibility:
+    Python 3.11+; standard library only; invoked by the trusted Bash provider.
+
+Usage:
+    python3 lib/v3/networkminer_archive.py {extract|manifest|verify} ... [--version]
+
+Inputs / environment:
+    Pinned ZIP or owned payload directory and manifest path.
+
+Outputs / side effects:
+    extract creates payload files; manifest creates a manifest; verify is read-only.
+
+Prerequisites:
+    Python standard library.
+
+Author:
+    RIDE Fedora maintainers.
+
+Based on:
+    Pinned NetworkMiner release archive.
+
+Version:
+    3.0.0 (__version__)
+
+Changelog:
+    3.0.0: Add structured module metadata and a version constant.
+"""
+
+__version__ = "3.0.0"
 
 import hashlib
 import json
@@ -81,6 +116,9 @@ def snapshot(payload: Path) -> list[dict[str, str]]:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["--version"]:
+        print(f"{Path(__file__).name} {__version__}")
+        return
     if len(sys.argv) != 4 or sys.argv[1] not in {"extract", "manifest", "verify"}:
         raise ValueError("usage: networkminer_archive.py extract ZIP DEST | manifest PAYLOAD FILE | verify PAYLOAD FILE")
     command, first, second = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])

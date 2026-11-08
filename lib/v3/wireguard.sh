@@ -1,4 +1,41 @@
 #!/usr/bin/env bash
+#
+# Purpose:
+#   Manage and recover one RIDE-owned WireGuard keypair.
+#
+# Behavior:
+#   Checks file ownership and hashes, then applies or removes only the declared key paths.
+#
+# Compatibility:
+#   Bash on Fedora targets declared by the catalog.
+#
+# Usage:
+#   Sourced by the RIDE v3 provider; not a standalone command.
+#
+# Inputs / environment:
+#   Catalog operation and the selected WireGuard keypair state.
+#
+# Outputs / side effects:
+#   Writes or removes the exact keypair files and ownership marker; saves recovery state.
+#
+# Prerequisites:
+#   Bash, jq, sha256sum, and filesystem metadata tools.
+#
+# Author:
+#   RIDE Fedora maintainers.
+#
+# Based on:
+#   RIDE v3 setting lifecycle.
+#
+# Version:
+#   3.0.0
+#
+# Changelog:
+#   3.0.0: Align the module header and version with the RIDE v3 client.
+
+
+# shellcheck disable=SC2034
+RIDE_MODULE_VERSION=3.0.0
 
 # The trusted handler owns only the two legacy key paths and its marker.
 ride_wireguard_dir() { printf '/etc/wireguard\n'; }
