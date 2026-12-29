@@ -29,9 +29,10 @@ Based on:
     Local v2 migration inventory and pinned server source inventory.
 
 Version:
-    0.4.0 (VERSION; also exposed as __version__).
+    0.4.1 (VERSION; also exposed as __version__).
 
 Changelog:
+    0.4.1: Reject local VM artifacts as required repository evidence.
     0.4.0: Validate pinned migration evidence and generate the progress report.
 """
 
@@ -54,7 +55,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "migration" / "outcomes.json"
 REPORT = ROOT / "docs" / "migrations" / "progress.md"
 SECURITY_LAB_INVENTORY = ROOT / "migration" / "security-lab-inventory.json"
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 __version__ = VERSION
 PROGRESS = {"unresolved", "assessed", "implemented", "operable", "supported", "resolved"}
 DISPOSITIONS = {"review", "migrate", "replace", "retire", "private", "unsupported"}
@@ -110,6 +111,8 @@ def checked_path(value: str, *, required: bool = True) -> Path:
     path = Path(value)
     if not value or path.is_absolute() or ".." in path.parts:
         raise ValueError(f"invalid repository evidence path: {value!r}")
+    if ".acceptance-runs" in path.parts:
+        raise ValueError(f"local VM artifact in ledger: {value}. Link a tracked acceptance report instead.")
     absolute = ROOT / path
     if required and not absolute.is_file():
         raise ValueError(f"missing evidence file: {value}")

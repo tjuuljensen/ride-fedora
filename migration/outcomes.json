@@ -1529,9 +1529,7 @@
         "profiles/fedora-rust-build-tools.json",
         "tests/test_v3_browser_forensic.py",
         "tests/acceptance/test_browser_forensic.py",
-        "docs/windows-alignment.md",
-        ".acceptance-runs/browser-forensic/fedora-44-workstation-x86_64/20261102T200204Z-test-browser-forensic-pinned-build-and-read-only-firefox-analysis-b8cba6b0/transcript.jsonl",
-        ".acceptance-runs/browser-forensic/fedora-44-workstation-x86_64/20261102T200204Z-test-browser-forensic-pinned-build-and-read-only-firefox-analysis-b8cba6b0/metadata.json"
+        "docs/windows-alignment.md"
       ],
       "blocker": "",
       "nextAction": "The pinned CLI passed its Fedora 44 Workstation x86_64 lifecycle and seeded read-only history, bookmark, cookie, and synthetic login checks. Keep it opt-in; H116 covers broader Dumpzilla artifact parity and real-profile review.",
@@ -2163,8 +2161,7 @@
       ],
       "evidence": [
         "docs/migrations/publisher-apps-03.md",
-        "docs/acceptance/package.visual-studio-code.md",
-        ".acceptance-runs/legacy-vm/.tmp-vm-acceptance-publisher-03-from-repo-retry/fedora-44-workstation-x86_64/20261101T161819Z-test-publisher-repository-rpm-lifecycle-and-user-profile-recovery-92c61583/transcript.jsonl"
+        "docs/acceptance/package.visual-studio-code.md"
       ],
       "blocker": "",
       "nextAction": "Keep this as an opt-in candidate; complete broader desktop and update review in v3.1.",
@@ -2837,8 +2834,7 @@
       ],
       "evidence": [
         "docs/migrations/publisher-apps-03.md",
-        "docs/acceptance/package.brave.md",
-        ".acceptance-runs/legacy-vm/.tmp-vm-acceptance-publisher-03-from-repo-retry/fedora-44-workstation-x86_64/20261101T161819Z-test-publisher-repository-rpm-lifecycle-and-user-profile-recovery-92c61583/transcript.jsonl"
+        "docs/acceptance/package.brave.md"
       ],
       "blocker": "",
       "nextAction": "Keep this as an opt-in candidate; complete broader desktop and update review in v3.1.",
@@ -4445,8 +4441,7 @@
       ],
       "evidence": [
         "docs/migrations/publisher-apps-12.md",
-        "docs/acceptance/package.bitwarden-rpm.md",
-        ".acceptance-runs/legacy-vm/.tmp-vm-acceptance-publisher-12-bitwarden-rpm-retry/fedora-44-workstation-x86_64/20261101T165509Z-test-bitwarden-rpm-coexists-with-appimage-and-preserves-vault-f33217e7/transcript.jsonl"
+        "docs/acceptance/package.bitwarden-rpm.md"
       ],
       "blocker": "",
       "nextAction": "Keep the RPM and AppImage deployment paths independently selectable; revisit only for a publisher release update, profile coexistence change, or a recovery regression.",
@@ -4473,8 +4468,7 @@
       ],
       "evidence": [
         "docs/migrations/publisher-apps-06.md",
-        "docs/acceptance/package.bitwarden-appimage.md",
-        ".acceptance-runs/legacy-vm/.tmp-vm-acceptance-publisher-06-supported/fedora-44-workstation-x86_64/20261101T163802Z-test-bitwarden-appimage-lifecycle-preserves-vault-files-79623341/transcript.jsonl"
+        "docs/acceptance/package.bitwarden-appimage.md"
       ],
       "blocker": "",
       "nextAction": "Keep the user-scoped portable deployment opt-in; review UI launch, desktop integration, and profile coexistence separately before extending this operation.",
@@ -5473,8 +5467,7 @@
       "evidence": [
         "docs/migrations/generic-server-12-selenium.md",
         "docs/acceptance/package.python3-selenium.md",
-        "profiles/server-selenium.json",
-        ".acceptance-runs/fedora-44-server-x86_64/20261102T103916Z-test-server-selenium-bindings-lifecycle-68b8d262/transcript.jsonl"
+        "profiles/server-selenium.json"
       ],
       "blocker": "",
       "nextAction": "Keep the binding-only RPM as an operable opt-in candidate. Reopen for an owner-requested browser/driver pair or if Fedora changes the package contract.",
@@ -5727,8 +5720,7 @@
         "docs/acceptance/package.amp-installer.md",
         "profiles/fedora-server-amp.json",
         "tests/test_v3_amp_pinned_rpm.py",
-        "tests/acceptance/test_amp_package.py",
-        ".acceptance-runs/fedora-44-server-x86_64/20261102T100243Z-test-amp-manager-rpm-preserves-operator-home-and-firewall-e23e6e73/transcript.jsonl"
+        "tests/acceptance/test_amp_package.py"
       ],
       "blocker": "",
       "nextAction": "AMP package-only candidate passed Fedora 44 Server x86_64 install, repeat, status, and restore with seeded account/data/firewall preservation. Keep opt-in; continue the next unresolved ledger batch.",
@@ -6568,8 +6560,7 @@
         "docs/migrations/system-security-06-multicast-dns.md",
         "docs/migrations/system-security-risk-decisions.md",
         "docs/acceptance/setting.multicast-dns.md",
-        "tests/acceptance/test_multicast_dns.py",
-        ".acceptance-runs/system-security-06-multicast-dns/transcript.jsonl"
+        "tests/acceptance/test_multicast_dns.py"
       ],
       "nextAction": "Complete as an operable opt-in Fedora 44 Workstation candidate; H100 covers alternate authselect profiles and future target changes."
     },
@@ -6974,8 +6965,7 @@
         "docs/acceptance/package.galleta.md",
         "profiles/fedora-workstation-galleta.json",
         "tests/acceptance/test_galleta.py",
-        "tests/test_manage_galleta.py",
-        ".acceptance-runs/resolution-review-01-galleta/transcript.jsonl"
+        "tests/test_manage_galleta.py"
       ],
       "nextAction": "Glances is supported; Xplico has an opt-in Zeek replacement; Galleta has an operable, pinned user-local CLI. H099 tracks real legacy-cookie fixture accuracy."
     },
@@ -7032,8 +7022,7 @@
         "docs/acceptance/package.amp-installer.md",
         "profiles/fedora-server-amp.json",
         "tests/test_v3_amp_pinned_rpm.py",
-        "tests/acceptance/test_amp_package.py",
-        ".acceptance-runs/fedora-44-server-x86_64/20261102T100243Z-test-amp-manager-rpm-preserves-operator-home-and-firewall-e23e6e73/transcript.jsonl"
+        "tests/acceptance/test_amp_package.py"
       ],
       "nextAction": "Operable opt-in candidate passed the focused Fedora 44 Server lifecycle. H106 tracks publisher signing, updates, and owner-directed AMP controller/data lifecycle; continue to the next unresolved ledger batch."
     },

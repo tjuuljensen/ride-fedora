@@ -22,6 +22,18 @@ class MigrationProgressTests(unittest.TestCase):
             with patch.object(migration_progress, "LEDGER", path):
                 return migration_progress.validate()
 
+    def test_local_vm_artifacts_are_rejected_even_when_present(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            transcript = Path(".acceptance-runs/pilot/transcript.jsonl")
+            (root / transcript).parent.mkdir(parents=True)
+            (root / transcript).touch()
+            with patch.object(migration_progress, "ROOT", root):
+                with self.assertRaisesRegex(ValueError, "local VM artifact"):
+                    migration_progress.checked_path(transcript.as_posix())
+                with self.assertRaisesRegex(ValueError, "missing evidence file"):
+                    migration_progress.checked_path("docs/acceptance/missing.md")
+
     def test_pinned_source_and_exclusions_are_covered(self):
         data = self.validate_copy(copy.deepcopy(self.data))
         self.assertEqual(len(data["outcomes"]), 185)
@@ -112,8 +124,9 @@ class MigrationProgressTests(unittest.TestCase):
                    })
         validated = self.validate_copy(data)
         report = migration_progress.summarize(validated)
-        self.assertEqual(report["v30PackageSetting"]["operable"], 148)
-        self.assertEqual(report["v30PackageSetting"]["gap"], 5)
+        batch = next(item for item in report["batches"] if item["id"] == row["batch"])
+        self.assertEqual(batch["v30Operable"], 1)
+        self.assertEqual(batch["v30Gap"], 0)
 
     def test_storage_and_encryption_candidate_requires_domain_specific_evidence(self):
         data = copy.deepcopy(self.data)
@@ -136,8 +149,9 @@ class MigrationProgressTests(unittest.TestCase):
                    })
         validated = self.validate_copy(data)
         report = migration_progress.summarize(validated)
-        self.assertEqual(report["v30PackageSetting"]["operable"], 148)
-        self.assertEqual(report["v30PackageSetting"]["gap"], 5)
+        batch = next(item for item in report["batches"] if item["id"] == row["batch"])
+        self.assertEqual(batch["v30Operable"], 1)
+        self.assertEqual(batch["v30Gap"], 0)
 
     def test_deep_data_review_requires_output_boundary_evidence(self):
         data = copy.deepcopy(self.data)
@@ -156,8 +170,9 @@ class MigrationProgressTests(unittest.TestCase):
                    v31Hardening=["H037"])
         self.validate_copy(data)
         report = migration_progress.summarize(data)
-        self.assertEqual(report["v30PackageSetting"]["operable"], 148)
-        self.assertEqual(report["v30PackageSetting"]["gap"], 5)
+        batch = next(item for item in report["batches"] if item["id"] == row["batch"])
+        self.assertEqual(batch["v30Operable"], 1)
+        self.assertEqual(batch["v30Gap"], 0)
 
     def test_non_operable_resolution_needs_evidence(self):
         data = copy.deepcopy(self.data)
@@ -189,12 +204,12 @@ class MigrationProgressTests(unittest.TestCase):
         self.assertEqual(coverage["ledgered"], 169)
         self.assertEqual(coverage["excludedPackages"], 0)
         self.assertEqual(coverage["total"], 169)
-        self.assertEqual(coverage["operable"], 148)
+        self.assertEqual(coverage["operable"], 150)
         self.assertEqual(coverage["retired"], 10)
         self.assertEqual(coverage["kept"], 103)
         self.assertEqual(coverage["deferred"], 1)
         self.assertEqual(coverage["replaced"], 6)
-        self.assertEqual(coverage["gap"], 5)
+        self.assertEqual(coverage["gap"], 3)
         startup = next(item for item in self.data["outcomes"]
                        if item["key"] == "workstation:package.ExpressVPNafterBoot")
         self.assertEqual((startup["disposition"], startup["progress"],

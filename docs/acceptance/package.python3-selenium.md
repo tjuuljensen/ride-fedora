@@ -22,5 +22,6 @@ The disposable Server lifecycle passed on 2026-11-02. It confirmed the
 candidate-consent refusal, installed signed `python3-selenium` 4.20.0-11.fc44,
 verified the RPM file list and Python import, exercised repeat and status,
 restored the initial absence, then explicitly installed and removed the
-operation. The baseline RPM set was preserved. The full command transcript is
-[`transcript.jsonl`](../../.acceptance-runs/fedora-44-server-x86_64/20261102T103916Z-test-server-selenium-bindings-lifecycle-68b8d262/transcript.jsonl).
+operation. The baseline RPM set was preserved.
+
+Local command transcript `.acceptance-runs/fedora-44-server-x86_64/20261102T103916Z-test-server-selenium-bindings-lifecycle-68b8d262/transcript.jsonl`.

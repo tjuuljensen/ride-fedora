@@ -26,5 +26,5 @@ This package operation does not create an ADS controller, set credentials,
 activate a license, select container or Java runtimes, configure HTTPS, expose
 ports, or migrate existing AMP data. Those remain operator-managed.
 
-Evidence: [VM transcript](../../.acceptance-runs/fedora-44-server-x86_64/20261102T100243Z-test-amp-manager-rpm-preserves-operator-home-and-firewall-e23e6e73/transcript.jsonl)
-and the corresponding retained overlay, metadata, and console logs.
+Local VM transcript `.acceptance-runs/fedora-44-server-x86_64/20261102T100243Z-test-amp-manager-rpm-preserves-operator-home-and-firewall-e23e6e73/transcript.jsonl`.
+The overlay, metadata and console logs are also local to the test environment.

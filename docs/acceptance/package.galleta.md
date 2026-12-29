@@ -27,5 +27,5 @@ install, repeat, status, runtime library resolution, remove, and absence of the
 RIDE-owned executable and manifest. The fixture-level parser review remains
 queued under H099.
 
-- Transcript: [`transcript.jsonl`](../../.acceptance-runs/resolution-review-01-galleta/transcript.jsonl)
+- Local transcript `.acceptance-runs/resolution-review-01-galleta/transcript.jsonl`
 - Transcript SHA-256: `a089c45747363a259ac0b64d4a851a2e7c8b45e943ddfebd80d3790634037785`

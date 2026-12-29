@@ -44,7 +44,7 @@ The first lifecycle attempt stopped at the final restore because the test
 omitted the required `--allow-candidate` flag. The corrected test passed from
 a fresh overlay; no source change was needed for the handler.
 
-- Transcript: [`transcript.jsonl`](../../.acceptance-runs/system-security-06-multicast-dns/transcript.jsonl)
+- Local transcript `.acceptance-runs/system-security-06-multicast-dns/transcript.jsonl`
 - Transcript SHA-256: `0b7d2d9867958872220165a68e88b13679cdfc2a83431c134387830811618038`
-- VM metadata: [`metadata.json`](../../.acceptance-runs/system-security-06-multicast-dns/metadata.json)
+- Local VM metadata `.acceptance-runs/system-security-06-multicast-dns/metadata.json`
 - Source bundle SHA-256: `7c0589b8f5c7438cbb6872319e810e3af681fec840790c5b17f448adb5939654`

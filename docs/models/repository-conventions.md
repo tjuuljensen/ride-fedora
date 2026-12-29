@@ -49,9 +49,14 @@ health or distro support.
 `migration/outcomes.json` owns current progress for all scoped v2 outcomes;
 the workstation/server burndown and progress report are generated views. Owner
 exclusions remain visible outside the 180-outcome denominator.
-`docs/acceptance/` holds dated VM evidence. A row moves
-from planned to source-ready only after implementation and static checks;
-activation and verified behavior require separate evidence. Keep unresolved
+`docs/acceptance/` holds dated, sanitized VM reports. Link these reports
+from the migration ledger. Keep raw transcripts, metadata and images in
+the ignored `.acceptance-runs/` directory. Record local run identifiers and
+available checksums in the report so reviewers can trace the original run
+without requiring its files in a clean checkout.
+
+A row moves from planned to source-ready only after implementation and
+static checks. Activation and verified behavior require separate evidence. Keep unresolved
 consumers and recovery material until closure.
 
 ## Script maintenance and exceptions

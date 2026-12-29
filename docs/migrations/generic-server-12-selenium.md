@@ -26,7 +26,7 @@ browser/driver artifacts with Selenium Manager; Fedora's DNF-managed package is
 used here instead of creating a global pip environment. See the [Selenium
 Python install documentation](https://www.selenium.dev/selenium/docs/api/py/).
 
-The full [disposable VM transcript](../../.acceptance-runs/fedora-44-server-x86_64/20261102T103916Z-test-server-selenium-bindings-lifecycle-68b8d262/transcript.jsonl)
+The [Server acceptance report](../acceptance/package.python3-selenium.md)
 records the lifecycle. This opt-in package does not claim a working browser automation stack. If the
 owner later requests RIDE-managed browser or driver pairing, add that as a
 separate operation with its own source, target, network, and cleanup contract.

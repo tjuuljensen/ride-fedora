@@ -34,8 +34,7 @@ candidate gating, plan, pinned digest and package identity through install,
 repeat, status, restore, inactive and disabled AMP units, and preservation of
 a seeded account, private data marker, and firewalld state. DNF refreshed Fedora
 metadata during the install, taking about two minutes; the package transaction
-then completed successfully. See the [acceptance record](../acceptance/package.amp-installer.md)
-and [retained VM transcript](../../.acceptance-runs/fedora-44-server-x86_64/20261102T100243Z-test-amp-manager-rpm-preserves-operator-home-and-firewall-e23e6e73/transcript.jsonl).
+then completed successfully. See the [acceptance record](../acceptance/package.amp-installer.md).
 
 Signed upstream publication, future update handling, ADS/controller setup,
 private credentials and license, service/timer activation, firewall exposure,
